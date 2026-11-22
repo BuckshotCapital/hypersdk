@@ -36,7 +36,7 @@ pub enum OrderCmd {
 }
 
 impl OrderCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         match self {
             Self::Limit(cmd) => cmd.run().await,
             Self::Market(cmd) => cmd.run().await,
@@ -122,7 +122,7 @@ pub struct LimitOrderCmd {
 }
 
 impl LimitOrderCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = HttpClient::new(self.chain);
 
         let asset_index = resolve_asset(&client, &self.asset).await?;
@@ -199,7 +199,7 @@ pub struct MarketOrderCmd {
 }
 
 impl MarketOrderCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = HttpClient::new(self.chain);
 
         let asset_index = resolve_asset(&client, &self.asset).await?;
@@ -267,11 +267,11 @@ pub struct CancelOrderCmd {
 }
 
 impl CancelOrderCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         // Validate that exactly one of oid or cloid is provided
         match (&self.oid, &self.cloid) {
-            (None, None) => anyhow::bail!("Must specify either --oid or --cloid"),
-            (Some(_), Some(_)) => anyhow::bail!("Cannot specify both --oid and --cloid"),
+            (None, None) => eyre::bail!("Must specify either --oid or --cloid"),
+            (Some(_), Some(_)) => eyre::bail!("Cannot specify both --oid and --cloid"),
             _ => {}
         }
 
@@ -308,13 +308,13 @@ impl CancelOrderCmd {
 }
 
 /// Preserve the inner order/cancel result for both ordinary and multisig requests.
-fn print_statuses(response: OkResponse, cancel: bool) -> anyhow::Result<()> {
+fn print_statuses(response: OkResponse, cancel: bool) -> eyre::Result<()> {
     let statuses = match response {
         OkResponse::Order { statuses } if !cancel => statuses,
         OkResponse::Cancel { statuses } if cancel => statuses,
-        other => anyhow::bail!("Unexpected response: {other:?}"),
+        other => eyre::bail!("Unexpected response: {other:?}"),
     };
-    anyhow::ensure!(!statuses.is_empty(), "No order statuses returned");
+    eyre::ensure!(!statuses.is_empty(), "No order statuses returned");
     for (i, status) in statuses.iter().enumerate() {
         println!(
             "  {} {}: {:?}",
@@ -325,7 +325,7 @@ fn print_statuses(response: OkResponse, cancel: bool) -> anyhow::Result<()> {
     }
     for status in &statuses {
         if let Some(error) = status.error() {
-            anyhow::bail!(
+            eyre::bail!(
                 "{} failed: {error}",
                 if cancel { "Cancel" } else { "Order" }
             );
@@ -336,7 +336,7 @@ fn print_statuses(response: OkResponse, cancel: bool) -> anyhow::Result<()> {
 
 /// Parse an optional CLOID string into a B128.
 /// If None is provided, generates a random CLOID.
-fn parse_cloid(cloid: Option<&str>) -> anyhow::Result<Cloid> {
+fn parse_cloid(cloid: Option<&str>) -> eyre::Result<Cloid> {
     match cloid {
         Some(s) => parse_cloid_required(s),
         None => Ok(B128::random()),
@@ -344,10 +344,10 @@ fn parse_cloid(cloid: Option<&str>) -> anyhow::Result<Cloid> {
 }
 
 /// Parse a required CLOID string into a B128.
-fn parse_cloid_required(cloid: &str) -> anyhow::Result<B128> {
+fn parse_cloid_required(cloid: &str) -> eyre::Result<B128> {
     cloid
         .parse()
-        .map_err(|e| anyhow::anyhow!("Invalid CLOID: {}", e))
+        .map_err(|e| eyre::eyre!("Invalid CLOID: {}", e))
 }
 
 #[cfg(test)]

@@ -47,7 +47,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let token = tokens
         .iter()
         .find(|token| token.name == args.token)
-        .ok_or(anyhow::anyhow!("{} not found", args.token))?
+        .ok_or(eyre::eyre!("{} not found", args.token))?
         .clone();
 
     let wei = token.to_wei(args.amount);
@@ -62,7 +62,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let pending = provider
         .send_transaction(tx)
         .await
-        .map_err(|err| anyhow::anyhow!("send tx: {err}"))?;
+        .map_err(|err| eyre::eyre!("send tx: {err}"))?;
     log::info!("Sent {}", pending.tx_hash());
 
     let receipt = pending.get_receipt().await?;

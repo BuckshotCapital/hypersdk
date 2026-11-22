@@ -25,7 +25,7 @@
 //! use hypersdk::hyperevm::morpho;
 //! use hypersdk::Address;
 //!
-//! # async fn example() -> anyhow::Result<()> {
+//! # async fn example() -> eyre::Result<()> {
 //! let client = morpho::Client::mainnet().await?;
 //!
 //! let morpho_addr: Address = "0x...".parse()?;
@@ -44,7 +44,7 @@
 //! use hypersdk::hyperevm::morpho;
 //! use hypersdk::{U256, Address};
 //!
-//! # async fn example() -> anyhow::Result<()> {
+//! # async fn example() -> eyre::Result<()> {
 //! let client = morpho::MetaClient::mainnet().await?;
 //!
 //! let vault_addr: Address = "0x...".parse()?;
@@ -160,7 +160,7 @@ where
     /// use hypersdk::hyperevm::morpho;
     /// use hypersdk::Address;
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = morpho::MetaClient::mainnet().await?;
     /// let vault_addr: Address = "0x...".parse()?;
     /// let vault_apy = client.apy::<f64, _>(vault_addr, |value| value.exp()).await?;
@@ -238,7 +238,7 @@ where
 /// use hypersdk::hyperevm::morpho;
 /// use hypersdk::Address;
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// // Create a mainnet client
 /// let client = morpho::Client::mainnet().await?;
 ///
@@ -266,7 +266,7 @@ impl Client<DynProvider> {
     /// ```no_run
     /// use hypersdk::hyperevm::morpho;
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = morpho::Client::mainnet().await?;
     /// # Ok(())
     /// # }
@@ -283,7 +283,7 @@ impl Client<DynProvider> {
     /// ```no_run
     /// use hypersdk::hyperevm::morpho;
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = morpho::Client::mainnet_with_url("https://custom-rpc.example.com").await?;
     /// # Ok(())
     /// # }
@@ -305,7 +305,7 @@ where
     /// ```no_run
     /// use hypersdk::hyperevm::{self, morpho};
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let provider = hyperevm::mainnet().await?;
     /// let client = morpho::Client::new(provider);
     /// # Ok(())
@@ -341,7 +341,7 @@ where
     /// use hypersdk::hyperevm::{DynProvider, morpho::{self, MetaClient}};
     /// use hypersdk::Address;
     ///
-    /// async fn example(provider: DynProvider, contract: Address) -> anyhow::Result<()> {
+    /// async fn example(provider: DynProvider, contract: Address) -> eyre::Result<()> {
     ///     let vault = MetaClient::new(provider)
     ///         .apy::<f64, _>(contract, |e| e.exp())
     ///         .await?;
@@ -359,7 +359,7 @@ where
         address: Address,
         market_id: MarketId,
         exp: F,
-    ) -> anyhow::Result<PoolApy<T128>>
+    ) -> eyre::Result<PoolApy<T128>>
     where
         T128: FromPrimitive
             + Add<T128, Output = T128>
@@ -387,7 +387,7 @@ where
         params: impl Into<MarketParams>,
         market: impl Into<Market>,
         exp: F,
-    ) -> anyhow::Result<PoolApy<T128>>
+    ) -> eyre::Result<PoolApy<T128>>
     where
         T128: FromPrimitive
             + Sub<T128, Output = T128>
@@ -399,7 +399,7 @@ where
     {
         let params = params.into();
         let market = market.into();
-        anyhow::ensure!(
+        eyre::ensure!(
             market.totalSupplyAssets > 0,
             "market has no assets supplied"
         );
@@ -410,7 +410,7 @@ where
             .call()
             .await?;
 
-        let error = || anyhow::anyhow!("unable to convert u128 into Float");
+        let error = || eyre::eyre!("unable to convert u128 into Float");
 
         let wad = T128::from_u128(1_000_000_000_000_000_000u128).ok_or_else(error)?;
         let seconds_in_a_year = T128::from_u128(31_536_000).ok_or_else(error)?;
@@ -476,7 +476,7 @@ where
     /// Returns the pool's APY.
     ///
     /// <https://github.com/morpho-org/metamorpho-v1.1/blob/main/src/MetaMorphoV1_1.sol#L796>
-    pub async fn apy<T128, F>(&self, address: Address, exp: F) -> anyhow::Result<VaultApy<T128>>
+    pub async fn apy<T128, F>(&self, address: Address, exp: F) -> eyre::Result<VaultApy<T128>>
     where
         T128: FromPrimitive
             + Add<T128, Output = T128>
@@ -487,7 +487,7 @@ where
             + Copy,
         F: FnOnce(T128) -> T128 + Copy,
     {
-        let error = || anyhow::anyhow!("unable to convert u128 into Float");
+        let error = || eyre::eyre!("unable to convert u128 into Float");
         let wad = T128::from_u128(1_000_000_000_000_000_000u128).ok_or_else(error)?;
 
         let meta_morpho = IMetaMorpho::new(address, self.provider.clone());

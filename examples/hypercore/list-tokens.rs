@@ -6,7 +6,7 @@
 use hypersdk::hypercore;
 
 #[tokio::main]
-async fn main() -> anyhow::Result<()> {
+async fn main() -> eyre::Result<()> {
     let client = hypercore::mainnet();
 
     let tokens = client.spot_tokens().await?;

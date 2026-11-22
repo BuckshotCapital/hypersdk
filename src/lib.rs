@@ -40,7 +40,7 @@
 //! hypersdk = "0.3"
 //! rust_decimal = "1.39"
 //! tokio = { version = "1", features = ["full"] }
-//! anyhow = "1"
+//! eyre = "0.6"
 //! ```
 //!
 //! Default features are `http` and `ws`. Types and signing are always available.
@@ -57,7 +57,7 @@
 //! use hypersdk::hypercore;
 //!
 //! #[tokio::main]
-//! async fn main() -> anyhow::Result<()> {
+//! async fn main() -> eyre::Result<()> {
 //!     let client = hypercore::mainnet();
 //!     let markets = client.perps().await?;
 //!
@@ -79,7 +79,7 @@
 //! use hypersdk::hypercore::{self, types::*, PrivateKeySigner};
 //! use rust_decimal::dec;
 //!
-//! # async fn example() -> anyhow::Result<()> {
+//! # async fn example() -> eyre::Result<()> {
 //! let client = hypercore::mainnet();
 //! let signer: PrivateKeySigner = "your_private_key".parse()?;
 //!
@@ -117,7 +117,7 @@
 //! use hypersdk::Address;
 //! use hypersdk::hypercore::{self, types::*, ws::Event};
 //!
-//! # async fn example() -> anyhow::Result<()> {
+//! # async fn example() -> eyre::Result<()> {
 //! let mut ws = hypercore::mainnet_ws();
 //!
 //! // Subscribe to market data

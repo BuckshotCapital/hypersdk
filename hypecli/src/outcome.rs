@@ -33,7 +33,7 @@ pub enum OutcomeCmd {
 }
 
 impl OutcomeCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         match self {
             OutcomeCmd::List(cmd) => cmd.run().await,
             OutcomeCmd::Split(cmd) => cmd.run().await,
@@ -53,7 +53,7 @@ pub struct OutcomeListCmd {
 }
 
 impl OutcomeListCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = HttpClient::new(self.chain);
         let meta = client.outcome_meta().await?;
 
@@ -120,7 +120,7 @@ pub struct OutcomeSplitCmd {
 }
 
 impl OutcomeSplitCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = HttpClient::new(self.signer.chain);
         println!(
             "Splitting {} of the quote token into outcome {}",
@@ -153,7 +153,7 @@ pub struct OutcomeMergeCmd {
 }
 
 impl OutcomeMergeCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = HttpClient::new(self.signer.chain);
         match self.amount {
             Some(amount) => println!("Merging {} shares of outcome {}", amount, self.outcome),
@@ -186,7 +186,7 @@ pub struct OutcomeMergeQuestionCmd {
 }
 
 impl OutcomeMergeQuestionCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = HttpClient::new(self.signer.chain);
         match self.amount {
             Some(amount) => println!("Merging {} across question {}", amount, self.question),
@@ -229,7 +229,7 @@ pub struct OutcomeNegateCmd {
 }
 
 impl OutcomeNegateCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = HttpClient::new(self.signer.chain);
         println!(
             "Negating {} shares of outcome {} within question {}",

@@ -28,7 +28,7 @@ pub struct ToMultiSigCmd {
 }
 
 impl ToMultiSigCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let signer = utils::find_signer(&self.common, None).await?;
         let client = HttpClient::new(self.chain);
 

@@ -35,7 +35,7 @@ struct Cli {
 }
 
 #[tokio::main]
-async fn main() -> anyhow::Result<()> {
+async fn main() -> eyre::Result<()> {
     let _ = simple_logger::init_with_level(log::Level::Debug);
 
     let args = Cli::parse();
@@ -49,7 +49,7 @@ async fn main() -> anyhow::Result<()> {
     let market = perps
         .iter()
         .find(|m| m.name == args.coin)
-        .ok_or_else(|| anyhow::anyhow!("market '{}' not found", args.coin))?;
+        .ok_or_else(|| eyre::eyre!("market '{}' not found", args.coin))?;
 
     let side = if args.buy { "buy" } else { "sell" };
     println!("Market {side} {} {} @ {}", args.coin, args.size, args.price);

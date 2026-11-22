@@ -24,12 +24,12 @@ pub struct FillCmd {
 }
 
 impl FillCmd {
-    pub fn run(self) -> anyhow::Result<()> {
+    pub fn run(self) -> eyre::Result<()> {
         let chain = self.query.chain;
         let base_url = match chain.as_str() {
             "mainnet" => "https://api.hyperliquid.xyz",
             "testnet" => "https://api.hyperliquid-testnet.xyz",
-            _ => anyhow::bail!("Invalid chain: {}", chain),
+            _ => eyre::bail!("Invalid chain: {}", chain),
         };
 
         // Build query parameters
@@ -64,7 +64,7 @@ impl FillCmd {
         Ok(())
     }
 
-    fn print_pretty(&self, response: &serde_json::Value) -> anyhow::Result<()> {
+    fn print_pretty(&self, response: &serde_json::Value) -> eyre::Result<()> {
         if let Some(fills) = response.as_array() {
             if fills.is_empty() {
                 println!("No fills found.");
@@ -116,7 +116,7 @@ impl FillCmd {
         Ok(())
     }
 
-    fn print_table(&self, response: &serde_json::Value) -> anyhow::Result<()> {
+    fn print_table(&self, response: &serde_json::Value) -> eyre::Result<()> {
         let mut writer = tabwriter::TabWriter::new(std::io::stdout());
 
         writeln!(writer, "time\tstatus\tcoin\tside\tsize\tprice\tis_maker\tcloid")?;
@@ -160,7 +160,7 @@ impl FillCmd {
         Ok(())
     }
 
-    fn print_json(&self, response: &serde_json::Value) -> anyhow::Result<()> {
+    fn print_json(&self, response: &serde_json::Value) -> eyre::Result<()> {
         println!("{}", serde_json::to_string_pretty(response)?);
         Ok(())
     }

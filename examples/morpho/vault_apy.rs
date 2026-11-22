@@ -69,7 +69,7 @@ struct Cli {
 // https://github.com/morpho-org/metamorpho-v1.1/blob/main/src/MetaMorphoV1_1.sol#L796
 
 #[tokio::main]
-async fn main() -> anyhow::Result<()> {
+async fn main() -> eyre::Result<()> {
     let args = Cli::parse();
 
     println!("Connecting to RPC endpoint: {}", args.rpc_url);

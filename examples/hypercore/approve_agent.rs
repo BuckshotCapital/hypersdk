@@ -32,7 +32,7 @@ struct Cli {
 }
 
 #[tokio::main]
-async fn main() -> anyhow::Result<()> {
+async fn main() -> eyre::Result<()> {
     let _ = simple_logger::init_with_level(log::Level::Debug);
 
     let args = Cli::parse();

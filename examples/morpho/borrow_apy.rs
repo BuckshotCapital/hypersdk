@@ -70,7 +70,7 @@ struct Cli {
 }
 
 #[tokio::main]
-async fn main() -> anyhow::Result<()> {
+async fn main() -> eyre::Result<()> {
     let args = Cli::parse();
 
     println!("Connecting to RPC endpoint: {}", args.rpc_url);

@@ -19,7 +19,7 @@
 //! use hypersdk::hypercore::{self, ws::Event, types::*};
 //! use futures::StreamExt;
 //!
-//! # async fn example() -> anyhow::Result<()> {
+//! # async fn example() -> eyre::Result<()> {
 //! let mut ws = hypercore::mainnet_ws();
 //! ws.subscribe(Subscription::Trades { coin: "BTC".into() });
 //!
@@ -51,7 +51,7 @@
 //! use hypersdk::hypercore::{self, ws::Event, types::*};
 //! use futures::StreamExt;
 //!
-//! # async fn example() -> anyhow::Result<()> {
+//! # async fn example() -> eyre::Result<()> {
 //! let mut ws = hypercore::mainnet_ws();
 //!
 //! // Subscribe to trades and orderbook
@@ -88,7 +88,7 @@
 //! use hypersdk::Address;
 //! use futures::StreamExt;
 //!
-//! # async fn example() -> anyhow::Result<()> {
+//! # async fn example() -> eyre::Result<()> {
 //! let mut ws = hypercore::mainnet_ws();
 //! let user: Address = "0x...".parse()?;
 //!
@@ -124,7 +124,7 @@ use std::{
     time::Duration,
 };
 
-use anyhow::Result;
+use eyre::Result;
 use futures::{SinkExt, StreamExt};
 use tokio::{
     sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel},
@@ -156,35 +156,35 @@ impl Stream {
     }
 
     /// Subscribes to a topic.
-    async fn subscribe(&mut self, subscription: Subscription) -> anyhow::Result<()> {
+    async fn subscribe(&mut self, subscription: Subscription) -> eyre::Result<()> {
         let text = serde_json::to_string(&Outgoing::Subscribe { subscription })?;
         self.stream.send(Frame::text(text)).await?;
         Ok(())
     }
 
     /// Unsubscribes from a topic.
-    async fn unsubscribe(&mut self, subscription: Subscription) -> anyhow::Result<()> {
+    async fn unsubscribe(&mut self, subscription: Subscription) -> eyre::Result<()> {
         let text = serde_json::to_string(&Outgoing::Unsubscribe { subscription })?;
         self.stream.send(Frame::text(text)).await?;
         Ok(())
     }
 
     /// Sends an info request or signed action over the socket.
-    async fn post(&mut self, id: u64, request: PostRequest) -> anyhow::Result<()> {
+    async fn post(&mut self, id: u64, request: PostRequest) -> eyre::Result<()> {
         let text = serde_json::to_string(&Outgoing::Post { id, request })?;
         self.stream.send(Frame::text(text)).await?;
         Ok(())
     }
 
     /// Send a ping
-    async fn ping(&mut self) -> anyhow::Result<()> {
+    async fn ping(&mut self) -> eyre::Result<()> {
         let text = serde_json::to_string(&Outgoing::Ping)?;
         self.stream.send(Frame::text(text)).await?;
         Ok(())
     }
 
     /// Send a pong
-    async fn pong(&mut self) -> anyhow::Result<()> {
+    async fn pong(&mut self) -> eyre::Result<()> {
         let text = serde_json::to_string(&Outgoing::Pong)?;
         self.stream.send(Frame::text(text)).await?;
         Ok(())
@@ -373,7 +373,7 @@ pub struct Connection {
 /// use futures::StreamExt;
 /// use tokio::spawn;
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// let ws = hypercore::mainnet_ws();
 /// let (handle, mut stream) = ws.split();
 ///
@@ -433,7 +433,7 @@ pub struct ConnectionHandle {
 /// use hypersdk::hypercore::{self, ws::Event, types::*};
 /// use futures::StreamExt;
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// let ws = hypercore::mainnet_ws();
 /// let (_handle, mut stream) = ws.split();
 ///

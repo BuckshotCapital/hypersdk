@@ -54,7 +54,7 @@ pub enum SubscribeCmd {
 }
 
 impl SubscribeCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         match self {
             Self::Trades(cmd) => cmd.run().await,
             Self::Bbo(cmd) => cmd.run().await,
@@ -93,7 +93,7 @@ pub struct TradesCmd {
 }
 
 impl TradesCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = HttpClient::new(self.chain);
         let resolved = resolve_asset_for_subscription(&client, &self.asset).await?;
 
@@ -169,7 +169,7 @@ pub struct BboCmd {
 }
 
 impl BboCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = HttpClient::new(self.chain);
         let resolved = resolve_asset_for_subscription(&client, &self.asset).await?;
 
@@ -252,7 +252,7 @@ pub struct OrderbookCmd {
 }
 
 impl OrderbookCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = HttpClient::new(self.chain);
         let resolved = resolve_asset_for_subscription(&client, &self.asset).await?;
 
@@ -342,7 +342,7 @@ pub struct CandlesCmd {
 }
 
 impl CandlesCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let core = match self.chain {
             Chain::Mainnet => hypercore::mainnet(),
             Chain::Testnet => hypercore::testnet(),
@@ -425,7 +425,7 @@ pub struct AllMidsCmd {
 }
 
 impl AllMidsCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let core = match self.chain {
             Chain::Mainnet => hypercore::mainnet(),
             Chain::Testnet => hypercore::testnet(),
@@ -507,7 +507,7 @@ pub struct OrderUpdatesCmd {
 }
 
 impl OrderUpdatesCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let core = match self.chain {
             Chain::Mainnet => hypercore::mainnet(),
             Chain::Testnet => hypercore::testnet(),
@@ -575,7 +575,7 @@ pub struct FillsCmd {
 }
 
 impl FillsCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let core = match self.chain {
             Chain::Mainnet => hypercore::mainnet(),
             Chain::Testnet => hypercore::testnet(),

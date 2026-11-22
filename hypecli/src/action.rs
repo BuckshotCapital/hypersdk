@@ -119,7 +119,7 @@ impl ActionArgs {
         &self,
         client: HttpClient,
         build: impl FnOnce(Address, u64) -> Action,
-    ) -> anyhow::Result<OkResponse> {
+    ) -> eyre::Result<OkResponse> {
         if let Some(account) = self.multi_sig_addr {
             let config = client.multi_sig_config(account).await?;
             let signers = find_signers(&self.signer, &config.authorized_users).await?;
@@ -144,7 +144,7 @@ impl ActionArgs {
             .await?;
         match client.send(request).await? {
             Response::Ok(response) => Ok(response),
-            Response::Err(error) => anyhow::bail!("{error}"),
+            Response::Err(error) => eyre::bail!("{error}"),
         }
     }
 
@@ -152,7 +152,7 @@ impl ActionArgs {
         &self,
         client: HttpClient,
         build: impl FnOnce(Address, u64) -> Action,
-    ) -> anyhow::Result<()> {
+    ) -> eyre::Result<()> {
         Response::Ok(self.execute(client, build).await?).into_default()
     }
 }

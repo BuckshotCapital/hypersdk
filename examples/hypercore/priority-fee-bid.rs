@@ -76,7 +76,7 @@ fn print_auction_status(status: &GossipPriorityAuctionStatus) {
 }
 
 #[tokio::main]
-async fn main() -> anyhow::Result<()> {
+async fn main() -> eyre::Result<()> {
     let _ = simple_logger::init_with_level(log::Level::Info);
 
     let args = Cli::parse();
@@ -101,7 +101,7 @@ async fn main() -> anyhow::Result<()> {
     // Build max_gas in wei using discovered decimals.
     let max_gas: u64 = hyperevm::to_wei(args.max, decimals)
         .try_into()
-        .map_err(|_| anyhow::anyhow!("--max too large"))?;
+        .map_err(|_| eyre::eyre!("--max too large"))?;
 
     println!(
         "\nBidding on slot {} for IP {} with max {} HYPE ({} decimals)",

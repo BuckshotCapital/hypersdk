@@ -1112,7 +1112,7 @@ impl CandleInterval {
 }
 
 impl std::str::FromStr for CandleInterval {
-    type Err = anyhow::Error;
+    type Err = eyre::Report;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
@@ -1130,7 +1130,7 @@ impl std::str::FromStr for CandleInterval {
             "3d" => Ok(Self::ThreeDays),
             "1w" => Ok(Self::OneWeek),
             "1M" => Ok(Self::OneMonth),
-            _ => anyhow::bail!("Invalid candle interval: {}", s),
+            _ => eyre::bail!("Invalid candle interval: {}", s),
         }
     }
 }
@@ -1303,7 +1303,7 @@ impl L2Book {
     /// ```rust
     /// use hypersdk::hypercore::types::{L2, L2Book};
     ///
-    /// # fn handle(book: &mut Option<L2Book>, msg: L2) -> anyhow::Result<()> {
+    /// # fn handle(book: &mut Option<L2Book>, msg: L2) -> eyre::Result<()> {
     /// match msg {
     ///     L2::Snapshot(snapshot) => *book = Some(snapshot),
     ///     L2::Update(update) => {
@@ -1315,8 +1315,8 @@ impl L2Book {
     /// # Ok(())
     /// # }
     /// ```
-    pub fn apply(&mut self, update: &L2Update) -> anyhow::Result<()> {
-        anyhow::ensure!(
+    pub fn apply(&mut self, update: &L2Update) -> eyre::Result<()> {
+        eyre::ensure!(
             update.coin == self.coin,
             "l2 update for {} applied to the {} book",
             update.coin,
@@ -1326,7 +1326,7 @@ impl L2Book {
             return Ok(());
         }
         for (levels, removed) in self.levels.iter().zip(&update.removed) {
-            anyhow::ensure!(
+            eyre::ensure!(
                 removed.iter().all(|&index| index < levels.len()),
                 "l2 update removes {removed:?} from a side with {} levels",
                 levels.len()
@@ -2906,7 +2906,7 @@ pub struct ScheduleCancel {
 /// use hypersdk::hypercore;
 /// use hypersdk::Address;
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// let client = hypercore::mainnet();
 /// let user: Address = "0x...".parse()?;
 /// let state = client.clearinghouse_state(user, None).await?;
@@ -3132,7 +3132,7 @@ pub struct CumulativeFunding {
 /// # {
 /// use hypersdk::hypercore;
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// let client = hypercore::mainnet();
 /// let start_time = 1681923833000u64;
 /// let rates = client.funding_history("BTC", start_time, None).await?;
@@ -3206,7 +3206,7 @@ impl FundingRate {
 /// use hypersdk::hypercore::{self, ws::Event, types::*};
 /// use futures::StreamExt;
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// let mut ws = hypercore::mainnet_ws();
 /// ws.subscribe(Subscription::ActiveAssetCtx { coin: "BTC".into() });
 ///
@@ -3990,7 +3990,7 @@ pub struct ApiAgent {
 /// use hypersdk::hypercore;
 /// use hypersdk::Address;
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// let client = hypercore::mainnet();
 /// let addr: Address = "0x...".parse()?;
 /// let role = client.user_role(addr).await?;
@@ -4039,7 +4039,7 @@ pub enum UserRole {
 /// use hypersdk::hypercore;
 /// use hypersdk::Address;
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// let client = hypercore::mainnet();
 /// let user: Address = "0x...".parse()?;
 /// let equities = client.user_vault_equities(user).await?;
@@ -4312,7 +4312,7 @@ impl<'de> serde::Deserialize<'de> for VaultFollowerUser {
 /// use hypersdk::hypercore;
 /// use hypersdk::Address;
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// let client = hypercore::mainnet();
 /// let master: Address = "0x...".parse()?;
 ///
@@ -4397,7 +4397,7 @@ impl fmt::Debug for Signature {
 }
 
 impl std::str::FromStr for Signature {
-    type Err = anyhow::Error;
+    type Err = eyre::Report;
 
     /// Parses a signature from a hex string.
     ///
@@ -4410,7 +4410,7 @@ impl std::str::FromStr for Signature {
 
         // Validate length (130 hex chars = 65 bytes)
         if hex_str.len() != 130 {
-            anyhow::bail!(
+            eyre::bail!(
                 "Invalid signature length: expected 130 hex characters (65 bytes), got {}",
                 hex_str.len()
             );
@@ -4418,15 +4418,15 @@ impl std::str::FromStr for Signature {
 
         // Parse r (first 64 hex chars = 32 bytes)
         let r = U256::from_str_radix(&hex_str[..64], 16)
-            .map_err(|e| anyhow::anyhow!("Failed to parse r component: {}", e))?;
+            .map_err(|e| eyre::eyre!("Failed to parse r component: {}", e))?;
 
         // Parse s (next 64 hex chars = 32 bytes)
         let s = U256::from_str_radix(&hex_str[64..128], 16)
-            .map_err(|e| anyhow::anyhow!("Failed to parse s component: {}", e))?;
+            .map_err(|e| eyre::eyre!("Failed to parse s component: {}", e))?;
 
         // Parse v (last 2 hex chars = 1 byte)
         let v = u64::from_str_radix(&hex_str[128..130], 16)
-            .map_err(|e| anyhow::anyhow!("Failed to parse v component: {}", e))?;
+            .map_err(|e| eyre::eyre!("Failed to parse v component: {}", e))?;
 
         Ok(Signature { r, s, v })
     }

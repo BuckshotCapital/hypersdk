@@ -57,7 +57,7 @@ pub struct MorphoPositionCmd {
 }
 
 impl MorphoPositionCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let provider = hyperevm::mainnet_with_url(&self.rpc_url).await?;
         let client = hyperevm::morpho::Client::new(provider);
         let morpho = client.instance(self.contract);
@@ -119,7 +119,7 @@ pub struct MorphoApyCmd {
 }
 
 impl MorphoApyCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let provider = hyperevm::mainnet_with_url(&self.rpc_url).await?;
         let client = hyperevm::morpho::Client::new(provider);
         let apy = client
@@ -179,7 +179,7 @@ pub struct MorphoVaultApyCmd {
 }
 
 impl MorphoVaultApyCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let provider = hyperevm::mainnet_with_url(&self.rpc_url).await?;
         let client = hyperevm::morpho::MetaClient::new(provider);
         let apy_data = client.apy::<Decimal, _>(self.vault, |e| e.exp()).await?;

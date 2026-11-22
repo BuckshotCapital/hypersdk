@@ -49,7 +49,7 @@ pub enum DexCmd {
 }
 
 impl DexCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         match self {
             DexCmd::Info(cmd) => cmd.run().await,
             DexCmd::Halt(cmd) => execute_halt(cmd, true).await,
@@ -77,7 +77,7 @@ pub struct DexInfoCmd {
 }
 
 impl DexInfoCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = HttpClient::new(self.chain);
         let dex = client
             .perp_dex_details()
@@ -85,7 +85,7 @@ impl DexInfoCmd {
             .into_iter()
             .find(|dex| dex.name.eq_ignore_ascii_case(&self.dex))
             .ok_or_else(|| {
-                anyhow::anyhow!(
+                eyre::eyre!(
                     "HIP-3 DEX '{}' not found. Use 'hypecli dexes' to list available DEXes.",
                     self.dex
                 )
@@ -168,9 +168,9 @@ pub struct DexHaltCmd {
     pub coin: String,
 }
 
-async fn execute_halt(cmd: DexHaltCmd, is_halted: bool) -> anyhow::Result<()> {
+async fn execute_halt(cmd: DexHaltCmd, is_halted: bool) -> eyre::Result<()> {
     if !cmd.coin.contains(':') {
-        anyhow::bail!(
+        eyre::bail!(
             "'{}' has no DEX prefix. HIP-3 coins are named <dex>:<coin>, e.g. xyz:SP500",
             cmd.coin
         );
@@ -220,7 +220,7 @@ pub struct DexSubDeployerCmd {
 }
 
 impl DexSubDeployerCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = HttpClient::new(self.signer.chain);
         let (verb, past) = if self.revoke {
             ("Revoking", "Revoked")
@@ -290,7 +290,7 @@ pub struct DexReduceOnlyCmd {
 }
 
 impl DexReduceOnlyCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = HttpClient::new(self.star.signer.chain);
         if self.off {
             println!(
@@ -319,7 +319,7 @@ impl DexReduceOnlyCmd {
     }
 }
 
-async fn execute_approval(cmd: DexStarUserCmd, approved: bool) -> anyhow::Result<()> {
+async fn execute_approval(cmd: DexStarUserCmd, approved: bool) -> eyre::Result<()> {
     let (verb, past) = if approved {
         ("Allowing", "Allowed")
     } else {
@@ -340,7 +340,7 @@ async fn execute_approval(cmd: DexStarUserCmd, approved: bool) -> anyhow::Result
     Ok(())
 }
 
-async fn execute_cancel_all(cmd: DexStarUserCmd) -> anyhow::Result<()> {
+async fn execute_cancel_all(cmd: DexStarUserCmd) -> eyre::Result<()> {
     let client = HttpClient::new(cmd.signer.chain);
     println!(
         "Cancelling all orders and TWAPs of {} on {}",
@@ -379,7 +379,7 @@ pub struct DexStarStateCmd {
 }
 
 impl DexStarStateCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = HttpClient::new(self.chain);
         let state = client.user_star_state(self.user).await?;
 

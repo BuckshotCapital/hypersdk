@@ -58,7 +58,7 @@ pub enum PrioCmd {
 }
 
 impl PrioCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         match self {
             Self::Status(cmd) => cmd.run().await,
             Self::Bid(cmd) => cmd.run().await,
@@ -78,7 +78,7 @@ impl StatusCmd {
     /// `currentGas != null` → auction RUNNING at displayed price.
     /// `currentGas == null` → settled, cannot bid this cycle.
     /// Prints `started <timestamp>` at the top so you know when the cycle began.
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = HttpClient::new(self.chain);
         let status = client.gossip_priority_auction_status().await?;
 
@@ -143,7 +143,7 @@ impl BidCmd {
     ///
     /// You pay the live `currentGas` price at TX mining time — not `--max`.
     /// The difference is refunded automatically. Winning amount is burned.
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = HttpClient::new(self.chain);
 
         let decimals = client
@@ -156,12 +156,12 @@ impl BidCmd {
 
         let max_gas: u64 = hypersdk::hyperevm::to_wei(self.max, decimals)
             .try_into()
-            .map_err(|_| anyhow::anyhow!("--max too large"))?;
+            .map_err(|_| eyre::eyre!("--max too large"))?;
 
         let status = client.gossip_priority_auction_status().await?;
         let slot = status
             .get(self.slot as usize)
-            .ok_or_else(|| anyhow::anyhow!("invalid slot {}", self.slot))?;
+            .ok_or_else(|| eyre::eyre!("invalid slot {}", self.slot))?;
 
         let current: u64 = slot
             .current_gas

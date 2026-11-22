@@ -17,7 +17,7 @@ use alloy::{
     primitives::Address,
     signers::{self, Signer, ledger::LedgerSigner},
 };
-use anyhow::Context;
+use eyre::WrapErr as _;
 use clap::ValueEnum;
 use hypersdk::hypercore::PrivateKeySigner;
 use iroh::{
@@ -85,8 +85,8 @@ pub struct QueryArgs {
 }
 
 /// Get the default keystore directory path (~/.foundry/keystores).
-pub fn keystore_dir() -> anyhow::Result<PathBuf> {
-    let home = home_dir().ok_or_else(|| anyhow::anyhow!("Unable to locate home directory"))?;
+pub fn keystore_dir() -> eyre::Result<PathBuf> {
+    let home = home_dir().ok_or_else(|| eyre::eyre!("Unable to locate home directory"))?;
     Ok(home.join(".foundry").join("keystores"))
 }
 
@@ -123,7 +123,7 @@ pub fn make_key(_signer: &(impl Signer + ?Sized)) -> SecretKey {
 pub async fn start_gossip(
     key: iroh::SecretKey,
     wait_online: bool,
-) -> anyhow::Result<(Endpoint, EndpointTicket)> {
+) -> eyre::Result<(Endpoint, EndpointTicket)> {
     let endpoint = Endpoint::builder(Minimal)
         .secret_key(key)
         .relay_mode(iroh::RelayMode::Default)
@@ -178,13 +178,13 @@ mod gossip_tests {
 /// - Private key is invalid
 /// - Keystore file not found or password incorrect
 /// - No private key or keystore provided
-pub fn find_signer_sync(cmd: &SignerArgs) -> anyhow::Result<PrivateKeySigner> {
+pub fn find_signer_sync(cmd: &SignerArgs) -> eyre::Result<PrivateKeySigner> {
     if let Some(key) = cmd.private_key.as_ref() {
         Ok(PrivateKeySigner::from_str(key)?)
     } else if let Some(filename) = cmd.keystore.as_ref() {
-        let home_dir = home_dir().ok_or(anyhow::anyhow!("unable to locate home dir"))?;
+        let home_dir = home_dir().ok_or(eyre::eyre!("unable to locate home dir"))?;
         let keypath = home_dir.join(".foundry").join("keystores").join(filename);
-        anyhow::ensure!(keypath.exists(), "keystore {filename} doesn't exist");
+        eyre::ensure!(keypath.exists(), "keystore {filename} doesn't exist");
         let password = cmd
             .password
             .clone()
@@ -195,10 +195,10 @@ pub fn find_signer_sync(cmd: &SignerArgs) -> anyhow::Result<PrivateKeySigner> {
                 ))
                 .ok()
             })
-            .ok_or(anyhow::anyhow!("keystores require a password!"))?;
+            .ok_or(eyre::eyre!("keystores require a password!"))?;
         PrivateKeySigner::decrypt_keystore(keypath, password).context("decrypt_keystore")
     } else {
-        Err(anyhow::anyhow!(
+        Err(eyre::eyre!(
             "This operation requires a private key or keystore (Ledger/Trezor not supported)"
         ))
     }
@@ -234,13 +234,13 @@ pub fn find_signer_sync(cmd: &SignerArgs) -> anyhow::Result<PrivateKeySigner> {
 pub async fn find_signer(
     cmd: &SignerArgs,
     filter_by: Option<&[Address]>,
-) -> anyhow::Result<Box<dyn Signer + Send + Sync + 'static>> {
+) -> eyre::Result<Box<dyn Signer + Send + Sync + 'static>> {
     if let Some(key) = cmd.private_key.as_ref() {
         Ok(Box::new(PrivateKeySigner::from_str(key)?) as Box<_>)
     } else if let Some(filename) = cmd.keystore.as_ref() {
-        let home_dir = home_dir().ok_or(anyhow::anyhow!("unable to locate home dir"))?;
+        let home_dir = home_dir().ok_or(eyre::eyre!("unable to locate home dir"))?;
         let keypath = home_dir.join(".foundry").join("keystores").join(filename);
-        anyhow::ensure!(keypath.exists(), "keystore {filename} doesn't exist");
+        eyre::ensure!(keypath.exists(), "keystore {filename} doesn't exist");
         let password = cmd
             .password
             .clone()
@@ -251,7 +251,7 @@ pub async fn find_signer(
                 ))
                 .ok()
             })
-            .ok_or(anyhow::anyhow!("keystores require a password!"))?;
+            .ok_or(eyre::eyre!("keystores require a password!"))?;
         Ok(Box::new(
             PrivateKeySigner::decrypt_keystore(keypath, password).context("decrypt_keystore")?,
         ) as Box<_>)
@@ -275,7 +275,7 @@ pub async fn find_signer(
         {
             return Ok(Box::new(trezor));
         }
-        Err(anyhow::anyhow!(
+        Err(eyre::eyre!(
             "unable to find matching key in ledger or trezor"
         ))
     }
@@ -292,7 +292,7 @@ pub async fn find_signer(
 pub async fn find_signers(
     cmd: &SignerArgs,
     filter_by: &[Address],
-) -> anyhow::Result<Vec<Box<dyn Signer + Send + Sync + 'static>>> {
+) -> eyre::Result<Vec<Box<dyn Signer + Send + Sync + 'static>>> {
     let mut signers: Vec<Box<dyn Signer + Send + Sync + 'static>> = Vec::new();
     let mut found: Vec<Address> = Vec::new();
 
@@ -305,7 +305,7 @@ pub async fn find_signers(
     }
 
     if let Some(filename) = cmd.keystore.as_ref() {
-        let home_dir = home_dir().ok_or(anyhow::anyhow!("unable to locate home dir"))?;
+        let home_dir = home_dir().ok_or(eyre::eyre!("unable to locate home dir"))?;
         let keypath = home_dir.join(".foundry").join("keystores").join(filename);
         if keypath.exists() {
             let password = cmd
@@ -318,7 +318,7 @@ pub async fn find_signers(
                     ))
                     .ok()
                 })
-                .ok_or(anyhow::anyhow!("keystores require a password!"))?;
+                .ok_or(eyre::eyre!("keystores require a password!"))?;
             if let Ok(signer) = PrivateKeySigner::decrypt_keystore(keypath, password)
                 && filter_by.contains(&signer.address())
                 && !found.contains(&signer.address())
@@ -331,7 +331,7 @@ pub async fn find_signers(
 
     signers.extend(scan_hw_signers(&cmd.trezor, filter_by, &found).await?);
 
-    anyhow::ensure!(!signers.is_empty(), "no matching signers found");
+    eyre::ensure!(!signers.is_empty(), "no matching signers found");
     Ok(signers)
 }
 
@@ -343,7 +343,7 @@ pub async fn scan_hw_signers(
     trezor_args: &TrezorArgs,
     filter_by: &[Address],
     already_found: &[Address],
-) -> anyhow::Result<Vec<Box<dyn Signer + Send + Sync + 'static>>> {
+) -> eyre::Result<Vec<Box<dyn Signer + Send + Sync + 'static>>> {
     let mut signers: Vec<Box<dyn Signer + Send + Sync + 'static>> = Vec::new();
     let mut remaining: Vec<Address> = filter_by
         .iter()
@@ -403,7 +403,7 @@ pub enum AssetSpec<'a> {
 /// let spec = parse_asset_spec("xyz:BTC").unwrap();
 /// // Returns AssetSpec::Hip3Perp("xyz", "BTC")
 /// ```
-pub fn parse_asset_spec(asset: &str) -> anyhow::Result<AssetSpec<'_>> {
+pub fn parse_asset_spec(asset: &str) -> eyre::Result<AssetSpec<'_>> {
     if let Some((base, quote)) = asset.split_once('/') {
         // Spot market: BASE/QUOTE
         Ok(AssetSpec::Spot(base, quote))
@@ -429,7 +429,7 @@ pub fn parse_asset_spec(asset: &str) -> anyhow::Result<AssetSpec<'_>> {
 /// # Returns
 ///
 /// The asset index for use in API calls.
-pub async fn resolve_asset(client: &HttpClient, asset: &str) -> anyhow::Result<usize> {
+pub async fn resolve_asset(client: &HttpClient, asset: &str) -> eyre::Result<usize> {
     let spec = parse_asset_spec(asset)?;
 
     match spec {
@@ -448,7 +448,7 @@ pub async fn resolve_asset(client: &HttpClient, asset: &str) -> anyhow::Result<u
             let dex = dexes
                 .iter()
                 .find(|d| d.name().eq_ignore_ascii_case(dex_name))
-                .ok_or_else(|| anyhow::anyhow!("HIP3 DEX '{}' not found", dex_name))?;
+                .ok_or_else(|| eyre::eyre!("HIP3 DEX '{}' not found", dex_name))?;
 
             // Then get perps from that DEX
             let perps = client.perps_from(dex.clone()).await?;
@@ -465,7 +465,7 @@ pub struct ResolvedMarket {
 }
 
 /// Resolve an asset name to its index, price tick, and size decimals.
-pub async fn resolve_market(client: &HttpClient, asset: &str) -> anyhow::Result<ResolvedMarket> {
+pub async fn resolve_market(client: &HttpClient, asset: &str) -> eyre::Result<ResolvedMarket> {
     let spec = parse_asset_spec(asset)?;
 
     match spec {
@@ -492,7 +492,7 @@ pub async fn resolve_market(client: &HttpClient, asset: &str) -> anyhow::Result<
             let dex = dexs
                 .iter()
                 .find(|d| d.name().eq_ignore_ascii_case(dex_name))
-                .ok_or_else(|| anyhow::anyhow!("HIP3 DEX '{}' not found", dex_name))?;
+                .ok_or_else(|| eyre::eyre!("HIP3 DEX '{}' not found", dex_name))?;
             let perps = client.perps_from(dex.clone()).await?;
             let idx = find_perp_index_with_dex(&perps, symbol, Some(dex_name))?;
             Ok(ResolvedMarket {
@@ -505,7 +505,7 @@ pub async fn resolve_market(client: &HttpClient, asset: &str) -> anyhow::Result<
 }
 
 /// Find a perpetual market index by symbol with fuzzy matching suggestions.
-fn find_perp_index(perps: &[PerpMarket], symbol: &str) -> anyhow::Result<usize> {
+fn find_perp_index(perps: &[PerpMarket], symbol: &str) -> eyre::Result<usize> {
     // First try exact match
     if let Some(index) = perps
         .iter()
@@ -531,13 +531,13 @@ fn find_perp_index(perps: &[PerpMarket], symbol: &str) -> anyhow::Result<usize> 
     let similar = find_similar_symbols(&candidates, symbol, 3);
 
     if similar.is_empty() {
-        Err(anyhow::anyhow!(
+        Err(eyre::eyre!(
             "Perpetual market '{}' not found. Use 'hypecli perps' to list available markets.",
             symbol
         ))
     } else {
         let suggestions = similar.join(", ");
-        Err(anyhow::anyhow!(
+        Err(eyre::eyre!(
             "Perpetual market '{}' not found. Did you mean: {}?",
             symbol,
             suggestions
@@ -550,7 +550,7 @@ fn find_perp_index_with_dex(
     perps: &[PerpMarket],
     symbol: &str,
     _dex_name: Option<&str>,
-) -> anyhow::Result<usize> {
+) -> eyre::Result<usize> {
     // First try exact match
     if let Some(index) = perps
         .iter()
@@ -575,13 +575,13 @@ fn find_perp_index_with_dex(
     let similar = find_similar_symbols(&candidates, symbol, 3);
 
     if similar.is_empty() {
-        Err(anyhow::anyhow!(
+        Err(eyre::eyre!(
             "Perpetual market '{}' not found. Use 'hypecli perps' to list available markets.",
             symbol
         ))
     } else {
         let suggestions = similar.join(", ");
-        Err(anyhow::anyhow!(
+        Err(eyre::eyre!(
             "Perpetual market '{}' not found. Did you mean: {}?",
             symbol,
             suggestions
@@ -606,7 +606,7 @@ fn perp_name_matches(name: &str, symbol: &str) -> bool {
 }
 
 /// Find a spot market index by base and quote symbols with fuzzy matching.
-fn find_spot_index(spots: &[SpotMarket], base: &str, quote: &str) -> anyhow::Result<usize> {
+fn find_spot_index(spots: &[SpotMarket], base: &str, quote: &str) -> eyre::Result<usize> {
     // First try exact match
     if let Some(index) = spots.iter().position(|s| {
         s.base().name.eq_ignore_ascii_case(base) && s.quote().name.eq_ignore_ascii_case(quote)
@@ -620,7 +620,7 @@ fn find_spot_index(spots: &[SpotMarket], base: &str, quote: &str) -> anyhow::Res
 
     if !similar_base.is_empty() {
         let suggestions = similar_base.join(", ");
-        return Err(anyhow::anyhow!(
+        return Err(eyre::eyre!(
             "Spot market base '{}' not found. Did you mean: {}?",
             base,
             suggestions
@@ -633,14 +633,14 @@ fn find_spot_index(spots: &[SpotMarket], base: &str, quote: &str) -> anyhow::Res
 
     if !similar_quote.is_empty() {
         let suggestions = similar_quote.join(", ");
-        return Err(anyhow::anyhow!(
+        return Err(eyre::eyre!(
             "Spot market quote '{}' not found. Did you mean: {}?",
             quote,
             suggestions
         ));
     }
 
-    Err(anyhow::anyhow!(
+    Err(eyre::eyre!(
         "Spot market '{}/{}' not found. Use 'hypecli spot' to list available markets.",
         base,
         quote
@@ -672,7 +672,7 @@ pub struct ResolvedAsset {
 pub async fn resolve_asset_for_subscription(
     client: &HttpClient,
     asset: &str,
-) -> anyhow::Result<ResolvedAsset> {
+) -> eyre::Result<ResolvedAsset> {
     let spec = parse_asset_spec(asset)?;
 
     match spec {
@@ -683,7 +683,7 @@ pub async fn resolve_asset_for_subscription(
                 .iter()
                 .find(|p| perp_name_matches(&p.name, symbol))
                 .ok_or_else(|| {
-                    anyhow::anyhow!(
+                    eyre::eyre!(
                         "Perpetual market '{}' not found. Use 'hypecli perps' to list available markets.",
                         symbol
                     )
@@ -702,7 +702,7 @@ pub async fn resolve_asset_for_subscription(
                         && s.quote().name.eq_ignore_ascii_case(quote)
                 })
                 .ok_or_else(|| {
-                    anyhow::anyhow!(
+                    eyre::eyre!(
                         "Spot market '{}/{}' not found. Use 'hypecli spot' to list available markets.",
                         base,
                         quote
@@ -719,7 +719,7 @@ pub async fn resolve_asset_for_subscription(
             let dex = dexes
                 .iter()
                 .find(|d| d.name().eq_ignore_ascii_case(dex_name))
-                .ok_or_else(|| anyhow::anyhow!("HIP3 DEX '{}' not found", dex_name))?;
+                .ok_or_else(|| eyre::eyre!("HIP3 DEX '{}' not found", dex_name))?;
 
             // Then verify the perp exists on that DEX
             let perps = client.perps_from(dex.clone()).await?;
@@ -727,7 +727,7 @@ pub async fn resolve_asset_for_subscription(
                 .iter()
                 .find(|p| perp_name_matches(&p.name, symbol))
                 .ok_or_else(|| {
-                    anyhow::anyhow!(
+                    eyre::eyre!(
                         "Perpetual market '{}' on {} DEX not found.",
                         symbol,
                         dex_name
@@ -742,7 +742,7 @@ pub async fn resolve_asset_for_subscription(
 }
 
 /// Resolve symbols using the selected chain's metadata, preserving numeric indexes.
-pub fn resolve_token<'a>(tokens: &'a [SpotToken], selector: &str) -> anyhow::Result<&'a SpotToken> {
+pub fn resolve_token<'a>(tokens: &'a [SpotToken], selector: &str) -> eyre::Result<&'a SpotToken> {
     let selector = selector.trim();
     let index = selector.parse::<u32>().ok();
     let mut matches = tokens.iter().filter(|token| match index {
@@ -751,8 +751,8 @@ pub fn resolve_token<'a>(tokens: &'a [SpotToken], selector: &str) -> anyhow::Res
     });
     let token = matches
         .next()
-        .ok_or_else(|| anyhow::anyhow!("unknown token '{selector}' on the selected chain"))?;
-    anyhow::ensure!(
+        .ok_or_else(|| eyre::eyre!("unknown token '{selector}' on the selected chain"))?;
+    eyre::ensure!(
         matches.next().is_none(),
         "ambiguous token symbol '{selector}'; use a numeric token index"
     );

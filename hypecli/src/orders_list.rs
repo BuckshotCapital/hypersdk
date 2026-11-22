@@ -66,7 +66,7 @@ pub enum OrdersCmd {
 }
 
 impl OrdersCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         match self {
             Self::List(cmd) => cmd.run().await,
             Self::Fills(cmd) => cmd.run().await,
@@ -101,7 +101,7 @@ pub struct ListOrdersCmd {
 }
 
 impl ListOrdersCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = hypercore::HttpClient::new(hypersdk::hypercore::Chain::Mainnet);
 
         let orders = client.historical_orders(self.user).await?;
@@ -130,7 +130,7 @@ impl ListOrdersCmd {
     fn print_pretty(
         &self,
         updates: &[OrderUpdate<hypersdk::hypercore::types::BasicOrder>],
-    ) -> anyhow::Result<()> {
+    ) -> eyre::Result<()> {
         if updates.is_empty() {
             let filter = self.coin.as_ref().map(|c| format!(" for '{}'", c)).unwrap_or_default();
             println!("No orders found{}.", filter);
@@ -166,7 +166,7 @@ impl ListOrdersCmd {
     fn print_table(
         &self,
         updates: &[OrderUpdate<hypersdk::hypercore::types::BasicOrder>],
-    ) -> anyhow::Result<()> {
+    ) -> eyre::Result<()> {
         let mut writer = tabwriter::TabWriter::new(std::io::stdout());
         writeln!(writer, "timestamp\tcoin\tside\tlimit_px\tsz\torig_sz\toid\tcloid\tstatus")?;
 
@@ -193,7 +193,7 @@ impl ListOrdersCmd {
     fn print_json(
         &self,
         updates: &[OrderUpdate<hypersdk::hypercore::types::BasicOrder>],
-    ) -> anyhow::Result<()> {
+    ) -> eyre::Result<()> {
         let output: Vec<OrderOutput> = updates
             .iter()
             .map(|u| {
@@ -248,7 +248,7 @@ pub struct FillsCmd {
 }
 
 impl FillsCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = hypercore::HttpClient::new(hypersdk::hypercore::Chain::Mainnet);
 
         let fills = client.user_fills(self.user).await?;
@@ -277,7 +277,7 @@ impl FillsCmd {
     fn print_pretty(
         &self,
         fills: &[hypersdk::hypercore::types::Fill],
-    ) -> anyhow::Result<()> {
+    ) -> eyre::Result<()> {
         if fills.is_empty() {
             let filter = self.coin.as_ref().map(|c| format!(" for '{}'", c)).unwrap_or_default();
             println!("No fills found{}.", filter);
@@ -322,7 +322,7 @@ impl FillsCmd {
     fn print_table(
         &self,
         fills: &[hypersdk::hypercore::types::Fill],
-    ) -> anyhow::Result<()> {
+    ) -> eyre::Result<()> {
         let mut writer = tabwriter::TabWriter::new(std::io::stdout());
         writeln!(writer, "time\tcoin\tside\tsx\tpx\tnotional\tfee\trPnL\tcrossed\toid")?;
 
@@ -349,7 +349,7 @@ impl FillsCmd {
     fn print_json(
         &self,
         fills: &[hypersdk::hypercore::types::Fill],
-    ) -> anyhow::Result<()> {
+    ) -> eyre::Result<()> {
         let output: Vec<FillOutput> = fills
             .iter()
             .map(|f| FillOutput {

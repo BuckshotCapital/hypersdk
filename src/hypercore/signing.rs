@@ -12,8 +12,8 @@ use alloy::{
     primitives::{Address, B256},
     signers::{Signer, SignerSync},
 };
-use anyhow::Result;
 use chrono::{DateTime, Utc};
+use eyre::Result;
 use serde::Serialize;
 
 use crate::hypercore::{
@@ -43,7 +43,7 @@ pub async fn sign_l1_action<S: Signer + Send + Sync>(
     signer: &S,
     chain: Chain,
     connection_id: B256,
-) -> anyhow::Result<Signature> {
+) -> eyre::Result<Signature> {
     let agent = solidity::Agent {
         source: if chain.is_mainnet() { "a" } else { "b" }.to_string(),
         connectionId: connection_id,

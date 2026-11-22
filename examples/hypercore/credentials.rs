@@ -21,14 +21,14 @@ pub struct Credentials {
 }
 
 impl Credentials {
-    pub fn get(&self) -> anyhow::Result<PrivateKeySigner> {
+    pub fn get(&self) -> eyre::Result<PrivateKeySigner> {
         if let Some(key) = self.private_key.as_ref() {
             Ok(PrivateKeySigner::from_str(key.as_str())?)
         } else if self.keystore.is_some() {
             match (self.keystore.as_ref(), self.keystore_password.as_ref()) {
                 (Some(keystore), Some(password)) => {
                     let path = home_dir()
-                        .ok_or(anyhow::anyhow!("unable to find home path"))?
+                        .ok_or(eyre::eyre!("unable to find home path"))?
                         .join(".foundry")
                         .join("keystores")
                         .join(keystore);
@@ -36,14 +36,14 @@ impl Credentials {
                 }
                 (Some(keystore), None) => {
                     let path = home_dir()
-                        .ok_or(anyhow::anyhow!("unable to find home path"))?
+                        .ok_or(eyre::eyre!("unable to find home path"))?
                         .join(".foundry")
                         .join("keystores")
                         .join(keystore);
                     let password = rpassword::prompt_password("Password: ")?;
                     Ok(PrivateKeySigner::decrypt_keystore(path, password)?)
                 }
-                _ => Err(anyhow::anyhow!(
+                _ => Err(eyre::eyre!(
                     "Missing credentials. Use --private-key or --keystore"
                 )),
             }

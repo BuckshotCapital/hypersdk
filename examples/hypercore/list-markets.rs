@@ -20,7 +20,7 @@
 use hypersdk::hypercore;
 
 #[tokio::main]
-async fn main() -> anyhow::Result<()> {
+async fn main() -> eyre::Result<()> {
     // Create a mainnet client
     let client = hypercore::mainnet();
 

@@ -37,7 +37,7 @@ pub struct PerpsCmd {
 }
 
 impl PerpsCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let core = hypercore::mainnet();
 
         let perps = if let Some(dex_name) = &self.dex {
@@ -46,7 +46,7 @@ impl PerpsCmd {
                 .iter()
                 .find(|d| d.name().eq_ignore_ascii_case(dex_name))
                 .ok_or_else(|| {
-                    anyhow::anyhow!(
+                    eyre::eyre!(
                         "HIP-3 DEX '{}' not found. Use 'hypecli dexes' to list available DEXes.",
                         dex_name
                     )
@@ -101,7 +101,7 @@ impl PerpsCmd {
 pub struct DexesCmd;
 
 impl DexesCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let core = hypercore::mainnet();
         let dexes = core.perp_dexes().await?;
 
@@ -137,7 +137,7 @@ impl DexesCmd {
 pub struct SpotCmd;
 
 impl SpotCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let core = hypercore::mainnet();
         let markets = core.spot().await?;
         let mut writer = tabwriter::TabWriter::new(stdout());

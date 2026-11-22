@@ -20,7 +20,7 @@
 //! # {
 //! use hypersdk::hypercore;
 //!
-//! # async fn example() -> anyhow::Result<()> {
+//! # async fn example() -> eyre::Result<()> {
 //! let client = hypercore::mainnet();
 //!
 //! // Get perpetual markets
@@ -49,7 +49,7 @@
 //! use hypersdk::hypercore::{self, types::*, ws::Event};
 //! use futures::StreamExt;
 //!
-//! # async fn example() -> anyhow::Result<()> {
+//! # async fn example() -> eyre::Result<()> {
 //! let mut ws = hypercore::mainnet_ws();
 //!
 //! // Subscribe to trades and order book
@@ -89,7 +89,7 @@
 //! # {
 //! use hypersdk::hypercore::{self, types::*, PrivateKeySigner};
 //!
-//! # async fn example() -> anyhow::Result<()> {
+//! # async fn example() -> eyre::Result<()> {
 //! let client = hypercore::mainnet();
 //! let signer: PrivateKeySigner = "your_private_key".parse()?;
 //!
@@ -123,11 +123,11 @@ use alloy::{
     dyn_abi::Eip712Domain,
     primitives::{B128, U256, address},
 };
-use anyhow::Context;
 use chrono::Utc;
 use either::Either;
 /// Re-export error types.
 pub use error::{ActionError, ApiError};
+use eyre::{ContextCompat as _, WrapErr as _};
 #[cfg(feature = "http")]
 use reqwest::IntoUrl;
 use rust_decimal::{Decimal, MathematicalOps, RoundingStrategy, prelude::ToPrimitive};
@@ -210,7 +210,7 @@ pub use ws::Connection as WebSocket;
 /// # {
 /// use hypersdk::hypercore::{self, NonceHandler};
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// let client = hypercore::mainnet();
 /// let nonce_handler = NonceHandler::default();
 ///
@@ -889,7 +889,7 @@ impl PriceTick {
 /// # {
 /// use hypersdk::hypercore;
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// let client = hypercore::mainnet();
 /// let perps = client.perps().await?;
 ///
@@ -1036,7 +1036,7 @@ impl PerpMarket {
 /// # {
 /// use hypersdk::hypercore;
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// let client = hypercore::mainnet();
 /// let spots = client.spot().await?;
 ///
@@ -1332,7 +1332,7 @@ mod tick_tests {
 /// # {
 /// use hypersdk::hypercore;
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// let client = hypercore::mainnet();
 /// let tokens = client.spot_tokens().await?;
 ///
@@ -1426,7 +1426,7 @@ impl SpotToken {
     /// # #[cfg(feature = "http")]
     /// # {
     /// # use hypersdk::hypercore;
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// # let client = hypercore::mainnet();
     /// let tokens = client.spot_tokens().await?;
     /// let evm_tokens: Vec<_> = tokens.into_iter()
@@ -1665,7 +1665,7 @@ impl Hash for RecurringEvent {
 }
 
 impl std::str::FromStr for RecurringEvent {
-    type Err = anyhow::Error;
+    type Err = eyre::Report;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         let mut map = std::collections::HashMap::new();
@@ -1693,7 +1693,7 @@ impl std::str::FromStr for RecurringEvent {
 async fn raw_spot_markets(
     core_url: impl IntoUrl,
     client: reqwest::Client,
-) -> anyhow::Result<SpotTokens> {
+) -> eyre::Result<SpotTokens> {
     let mut url = core_url.into_url()?;
     url.set_path("/info");
     let resp = client.post(url).json(&InfoRequest::SpotMeta).send().await?;
@@ -1712,7 +1712,7 @@ async fn raw_spot_markets(
 /// # {
 /// use hypersdk::hypercore;
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// let url = hypercore::mainnet_url();
 /// let client = reqwest::Client::new();
 /// let tokens = hypercore::spot_tokens(url, client).await?;
@@ -1729,7 +1729,7 @@ async fn raw_spot_markets(
 pub async fn spot_tokens(
     core_url: impl IntoUrl,
     client: reqwest::Client,
-) -> anyhow::Result<Vec<SpotToken>> {
+) -> eyre::Result<Vec<SpotToken>> {
     let data = raw_spot_markets(core_url, client).await?;
 
     let spot_tokens: Vec<_> = data.tokens.iter().cloned().map(SpotToken::from).collect();
@@ -1748,7 +1748,7 @@ pub async fn spot_tokens(
 /// # {
 /// use hypersdk::hypercore;
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// let url = hypercore::mainnet_url();
 /// let client = reqwest::Client::new();
 /// let markets = hypercore::spot_markets(url, client).await?;
@@ -1765,7 +1765,7 @@ pub async fn spot_tokens(
 pub async fn spot_markets(
     core_url: impl IntoUrl,
     client: reqwest::Client,
-) -> anyhow::Result<Vec<SpotMarket>> {
+) -> eyre::Result<Vec<SpotMarket>> {
     let data = raw_spot_markets(core_url, client).await?;
     let mut markets = Vec::with_capacity(data.universe.len());
 
@@ -1815,7 +1815,7 @@ pub async fn spot_markets(
 /// # {
 /// use hypersdk::hypercore;
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// let url = hypercore::mainnet_url();
 /// let client = reqwest::Client::new();
 /// let dexes = hypercore::perp_dexes(url, client).await?;
@@ -1829,10 +1829,7 @@ pub async fn spot_markets(
 /// # }
 /// ```
 #[cfg(feature = "http")]
-pub async fn perp_dexes(
-    core_url: impl IntoUrl,
-    client: reqwest::Client,
-) -> anyhow::Result<Vec<Dex>> {
+pub async fn perp_dexes(core_url: impl IntoUrl, client: reqwest::Client) -> eyre::Result<Vec<Dex>> {
     let mut url = core_url.into_url()?;
     url.set_path("/info");
 
@@ -1861,10 +1858,7 @@ pub async fn perp_dexes(
 /// Misspelled alias of [`perp_dexes`].
 #[deprecated(since = "0.2.9", note = "use perp_dexes instead")]
 #[cfg(feature = "http")]
-pub async fn perp_dexs(
-    core_url: impl IntoUrl,
-    client: reqwest::Client,
-) -> anyhow::Result<Vec<Dex>> {
+pub async fn perp_dexs(core_url: impl IntoUrl, client: reqwest::Client) -> eyre::Result<Vec<Dex>> {
     perp_dexes(core_url, client).await
 }
 
@@ -1883,7 +1877,7 @@ pub async fn perp_markets(
     core_url: impl IntoUrl,
     client: reqwest::Client,
     dex: Option<Dex>,
-) -> anyhow::Result<Vec<PerpMarket>> {
+) -> eyre::Result<Vec<PerpMarket>> {
     let mut url = core_url.into_url()?;
     url.set_path("/info");
 
@@ -1937,7 +1931,7 @@ pub async fn perp_markets(
 pub async fn outcome_meta(
     core_url: impl IntoUrl,
     client: reqwest::Client,
-) -> anyhow::Result<OutcomeMeta> {
+) -> eyre::Result<OutcomeMeta> {
     let mut url = core_url.into_url()?;
     url.set_path("/info");
 
@@ -1975,7 +1969,7 @@ pub async fn outcome_meta(
 pub async fn outcomes(
     core_url: impl IntoUrl,
     client: reqwest::Client,
-) -> anyhow::Result<Vec<OutcomeMarket>> {
+) -> eyre::Result<Vec<OutcomeMarket>> {
     let meta = outcome_meta(core_url, client).await?;
     Ok(outcome_markets(&meta))
 }

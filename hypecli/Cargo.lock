@@ -2862,6 +2862,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "eyre"
+version = "0.6.14"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c08309dbcc659c5549a24ddb9b27027640641b282ef5768267c7e675558986a3"
+dependencies = [
+ "autocfg",
+ "indenter",
+ "once_cell",
+]
+
+[[package]]
 name = "fastrand"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3495,7 +3506,6 @@ name = "hypecli"
 version = "0.1.8"
 dependencies = [
  "alloy",
- "anyhow",
  "async-trait",
  "bip32",
  "bytes",
@@ -3504,6 +3514,7 @@ dependencies = [
  "derive_more",
  "dotenvy",
  "enum_dispatch",
+ "eyre",
  "futures",
  "hex",
  "hypersdk",
@@ -3608,12 +3619,12 @@ name = "hypersdk"
 version = "0.3.1"
 dependencies = [
  "alloy",
- "anyhow",
  "base64 0.23.1",
  "chrono",
  "const-hex",
  "derive_more",
  "either",
+ "eyre",
  "flate2",
  "futures",
  "hex-literal",
@@ -3791,6 +3802,12 @@ dependencies = [
  "quote",
  "syn 2.0.119",
 ]
+
+[[package]]
+name = "indenter"
+version = "0.3.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "964de6e86d545b246d84badc0fef527924ace5134f30641c203ef52ba83f58d5"
 
 [[package]]
 name = "indexmap"

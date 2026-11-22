@@ -46,7 +46,7 @@ impl ActionRequest {
     /// Recover the user who signed an action.
     ///
     /// See more [`Action::recover`].
-    pub fn recover(&self, chain: Chain) -> anyhow::Result<Address> {
+    pub fn recover(&self, chain: Chain) -> eyre::Result<Address> {
         self.action.recover(
             &self.signature,
             self.nonce,
@@ -409,7 +409,7 @@ impl Action {
         maybe_vault_address: Option<Address>,
         expires_after: Option<u64>,
         chain: Chain,
-    ) -> anyhow::Result<Option<TypedData>> {
+    ) -> eyre::Result<Option<TypedData>> {
         if let Action::MultiSig(inner) = self {
             let multi_sig_hash =
                 utils::rmp_hash(&inner, nonce, maybe_vault_address, expires_after)?;
@@ -443,10 +443,10 @@ impl Action {
         maybe_vault_address: Option<Address>,
         expires_after: Option<u64>,
         chain: Chain,
-    ) -> anyhow::Result<solidity::Agent> {
+    ) -> eyre::Result<solidity::Agent> {
         let connection_id = self
             .hash(nonce, maybe_vault_address, expires_after)
-            .map_err(|e| anyhow::anyhow!("Failed to hash action: {}", e))?;
+            .map_err(|e| eyre::eyre!("Failed to hash action: {}", e))?;
         Ok(solidity::Agent {
             source: if chain.is_mainnet() { "a" } else { "b" }.to_string(),
             connectionId: connection_id,
@@ -537,7 +537,7 @@ pub enum TwapCancelStatus {
 }
 
 impl Response {
-    pub fn into_default(self) -> anyhow::Result<()> {
+    pub fn into_default(self) -> eyre::Result<()> {
         match self {
             Response::Ok(OkResponse::Default) => Ok(()),
             Response::Err(err) => Err(ApiError(err).into()),
@@ -558,7 +558,7 @@ impl Action {
         maybe_vault_address: Option<Address>,
         maybe_expires_after: Option<DateTime<Utc>>,
         chain: Chain,
-    ) -> anyhow::Result<ActionRequest> {
+    ) -> eyre::Result<ActionRequest> {
         let expires_after = maybe_expires_after.map(|after| after.timestamp_millis() as u64);
 
         let alloy_sig =
@@ -593,7 +593,7 @@ impl Action {
         maybe_vault_address: Option<Address>,
         maybe_expires_after: Option<DateTime<Utc>>,
         chain: Chain,
-    ) -> anyhow::Result<ActionRequest> {
+    ) -> eyre::Result<ActionRequest> {
         let expires_after = maybe_expires_after.map(|after| after.timestamp_millis() as u64);
 
         let alloy_sig =
@@ -629,7 +629,7 @@ impl Action {
         maybe_vault_address: Option<Address>,
         maybe_expires_after: Option<DateTime<Utc>>,
         chain: Chain,
-    ) -> anyhow::Result<B256> {
+    ) -> eyre::Result<B256> {
         let expires_after = maybe_expires_after.map(|after| after.timestamp_millis() as u64);
 
         match self.signing_typed_data(nonce, maybe_vault_address, expires_after, chain)? {
@@ -637,7 +637,7 @@ impl Action {
             None => {
                 let connection_id = self
                     .hash(nonce, maybe_vault_address, expires_after)
-                    .map_err(|e| anyhow::anyhow!("Failed to hash action: {}", e))?;
+                    .map_err(|e| eyre::eyre!("Failed to hash action: {}", e))?;
                 Ok(crate::hypercore::signing::agent_signing_hash(
                     chain,
                     connection_id,
@@ -657,9 +657,9 @@ impl Action {
         maybe_vault_address: Option<Address>,
         maybe_expires_after: Option<DateTime<Utc>>,
         chain: Chain,
-    ) -> anyhow::Result<Address> {
+    ) -> eyre::Result<Address> {
         let recid = RecoveryId::from_byte(signature.v as u8 - 27_u8)
-            .ok_or_else(|| anyhow::anyhow!("unable to convert recovery_id: {}", signature.v))?;
+            .ok_or_else(|| eyre::eyre!("unable to convert recovery_id: {}", signature.v))?;
         let sig = alloy::signers::Signature::new(signature.r, signature.s, recid.is_y_odd());
         let prehash = self.prehash(nonce, maybe_vault_address, maybe_expires_after, chain)?;
         Ok(sig.recover_address_from_prehash(&prehash)?)
@@ -1166,7 +1166,7 @@ impl MultiSigPayload {
         nonce: u64,
         vault_address: Option<Address>,
         expires_after: Option<DateTime<Utc>>,
-    ) -> anyhow::Result<B256> {
+    ) -> eyre::Result<B256> {
         let user: Address = self.multi_sig_user.parse()?;
         let lead: Address = self.outer_signer.parse()?;
         Ok(utils::rmp_hash(
@@ -1182,7 +1182,7 @@ impl MultiSigPayload {
     }
 
     /// Compute the signing hash without a vault or expiry.
-    pub fn prehash(&self, nonce: u64, chain: Chain) -> anyhow::Result<B256> {
+    pub fn prehash(&self, nonce: u64, chain: Chain) -> eyre::Result<B256> {
         self.prehash_with_context(nonce, None, None, chain)
     }
 
@@ -1193,7 +1193,7 @@ impl MultiSigPayload {
         vault_address: Option<Address>,
         expires_after: Option<DateTime<Utc>>,
         chain: Chain,
-    ) -> anyhow::Result<B256> {
+    ) -> eyre::Result<B256> {
         if let Some(data) = self.action.typed_data_multisig(
             self.multi_sig_user.parse()?,
             self.outer_signer.parse()?,
@@ -1214,7 +1214,7 @@ impl MultiSigPayload {
         signer: &S,
         nonce: u64,
         chain: Chain,
-    ) -> anyhow::Result<Signature> {
+    ) -> eyre::Result<Signature> {
         self.sign_sync_with_context(signer, nonce, None, None, chain)
     }
 
@@ -1226,7 +1226,7 @@ impl MultiSigPayload {
         vault_address: Option<Address>,
         expires_after: Option<DateTime<Utc>>,
         chain: Chain,
-    ) -> anyhow::Result<Signature> {
+    ) -> eyre::Result<Signature> {
         if let Some(data) = self.action.typed_data_multisig(
             self.multi_sig_user.parse()?,
             self.outer_signer.parse()?,
@@ -1250,7 +1250,7 @@ impl MultiSigPayload {
         signer: &S,
         nonce: u64,
         chain: Chain,
-    ) -> anyhow::Result<Signature> {
+    ) -> eyre::Result<Signature> {
         self.sign_with_context(signer, nonce, None, None, chain)
             .await
     }
@@ -1263,7 +1263,7 @@ impl MultiSigPayload {
         vault_address: Option<Address>,
         expires_after: Option<DateTime<Utc>>,
         chain: Chain,
-    ) -> anyhow::Result<Signature> {
+    ) -> eyre::Result<Signature> {
         if let Some(data) = self.action.typed_data_multisig(
             self.multi_sig_user.parse()?,
             self.outer_signer.parse()?,
@@ -1286,7 +1286,7 @@ impl MultiSigPayload {
         signature: &Signature,
         nonce: u64,
         chain: Chain,
-    ) -> anyhow::Result<Address> {
+    ) -> eyre::Result<Address> {
         self.recover_with_context(signature, nonce, None, None, chain)
     }
 
@@ -1298,9 +1298,9 @@ impl MultiSigPayload {
         vault_address: Option<Address>,
         expires_after: Option<DateTime<Utc>>,
         chain: Chain,
-    ) -> anyhow::Result<Address> {
+    ) -> eyre::Result<Address> {
         let parity = alloy::primitives::normalize_v(signature.v)
-            .ok_or_else(|| anyhow::anyhow!("invalid signature recovery id: {}", signature.v))?;
+            .ok_or_else(|| eyre::eyre!("invalid signature recovery id: {}", signature.v))?;
         let sig = alloy::signers::Signature::new(signature.r, signature.s, parity);
         let hash = self.prehash_with_context(nonce, vault_address, expires_after, chain)?;
         Ok(sig.recover_address_from_prehash(&hash)?)

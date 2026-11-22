@@ -112,7 +112,7 @@ enum Command {
 }
 
 impl Command {
-    async fn run(self) -> anyhow::Result<()> {
+    async fn run(self) -> eyre::Result<()> {
         match self {
             Self::Account(cmd) => cmd.run().await,
             Self::Balance(cmd) => cmd.run().await,
@@ -161,7 +161,7 @@ pub struct SignerArgs {
 }
 
 #[tokio::main]
-async fn main() -> anyhow::Result<()> {
+async fn main() -> eyre::Result<()> {
     dotenvy::dotenv().ok();
     let cli = Cli::parse();
 

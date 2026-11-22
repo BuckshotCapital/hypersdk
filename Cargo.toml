@@ -246,7 +246,7 @@ uniswap = ["hyperevm"]
 ## Runtime dependencies
 [dependencies]
 alloy = { version = "2.5.0", default-features = false, features = ["dyn-abi", "eip712", "getrandom", "serde", "signer-local", "signers", "sol-types", "std"] }
-anyhow = "1.0.104"
+eyre = "0.6.12"
 base64 = "0.23.1"
 thiserror = "2.0.21"
 const-hex = { version = "1.19.3", features = ["serde"] }

@@ -185,24 +185,24 @@ impl TwapState {
 }
 
 impl TwapCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
-        anyhow::ensure!(self.slices >= 2, "slices must be at least 2");
-        anyhow::ensure!(self.duration > 0, "duration must be positive");
-        anyhow::ensure!(
+    pub async fn run(self) -> eyre::Result<()> {
+        eyre::ensure!(self.slices >= 2, "slices must be at least 2");
+        eyre::ensure!(self.duration > 0, "duration must be positive");
+        eyre::ensure!(
             self.slippage_pct >= Decimal::ZERO,
             "slippage_pct must be non-negative"
         );
-        anyhow::ensure!(
+        eyre::ensure!(
             self.randomize >= Decimal::ZERO && self.randomize <= Decimal::ONE_HUNDRED,
             "randomize must be between 0 and 100"
         );
-        anyhow::ensure!(
+        eyre::ensure!(
             self.jitter >= Decimal::ZERO && self.jitter <= Decimal::ONE_HUNDRED,
             "jitter must be between 0 and 100"
         );
 
         let interval_secs = self.duration / self.slices as u64;
-        anyhow::ensure!(
+        eyre::ensure!(
             interval_secs >= 1,
             "duration too short for {} slices (need at least {} seconds)",
             self.slices,
@@ -266,7 +266,7 @@ impl TwapCmd {
         interval_secs: u64,
         jitter_frac: Decimal,
         slippage_mult: Decimal,
-    ) -> anyhow::Result<()> {
+    ) -> eyre::Result<()> {
         let mut ticker = new_ticker(interval_secs, jitter_frac);
         ticker.tick().await;
 
@@ -279,7 +279,7 @@ impl TwapCmd {
                         Some(Event::Message(msg)) => { state.update_bbo(&msg); }
                         Some(Event::Connected) => eprintln!("Connected to websocket"),
                         Some(Event::Disconnected) => eprintln!("Disconnected, reconnecting..."),
-                        None => anyhow::bail!("websocket closed"),
+                        None => eyre::bail!("websocket closed"),
                     }
                 }
                 _ = ticker.tick() => {
@@ -360,7 +360,7 @@ impl TwapCmd {
         asset: usize,
         state: &mut TwapState,
         ws: &mut (impl futures::Stream<Item = Event> + Unpin),
-    ) -> anyhow::Result<()> {
+    ) -> eyre::Result<()> {
         let interval_secs = self.duration / self.slices as u64;
         let jitter_frac = self.jitter / Decimal::ONE_HUNDRED;
         let mut ticker = new_ticker(interval_secs, jitter_frac);
@@ -377,7 +377,7 @@ impl TwapCmd {
                         Some(Event::Message(msg)) => msg,
                         Some(Event::Connected) => { eprintln!("Connected to websocket"); continue; }
                         Some(Event::Disconnected) => { eprintln!("Disconnected, reconnecting..."); continue; }
-                        None => anyhow::bail!("websocket closed"),
+                        None => eyre::bail!("websocket closed"),
                     };
 
                     if state.update_bbo(&msg) && state.has_book && slice_started
@@ -502,7 +502,7 @@ impl TwapCmd {
         asset: usize,
         state: &mut TwapState,
         px: Decimal,
-    ) -> anyhow::Result<()> {
+    ) -> eyre::Result<()> {
         let order = self.make_order(asset, px, state.slice_remaining, TimeInForce::Alo);
         let batch = BatchOrder {
             orders: vec![order],
@@ -535,7 +535,7 @@ impl TwapCmd {
         state: &mut TwapState,
         oid: u64,
         px: Decimal,
-    ) -> anyhow::Result<()> {
+    ) -> eyre::Result<()> {
         let order = self.make_order(asset, px, state.slice_remaining, TimeInForce::Alo);
         let batch = BatchModify {
             modifies: vec![Modify {
@@ -600,7 +600,7 @@ fn randomize_sizes(
     slices: u32,
     factor: Decimal,
     sz_decimals: u32,
-) -> anyhow::Result<Vec<Decimal>> {
+) -> eyre::Result<Vec<Decimal>> {
     let trunc =
         |d: Decimal| -> Decimal { d.round_dp_with_strategy(sz_decimals, RoundingStrategy::ToZero) };
 
@@ -638,7 +638,7 @@ fn randomize_sizes(
     }
 
     for size in &sizes {
-        anyhow::ensure!(
+        eyre::ensure!(
             *size > Decimal::ZERO,
             "randomization produced a non-positive slice; reduce --randomize or increase --size"
         );

@@ -28,7 +28,7 @@ pub enum EarnCmd {
 }
 
 impl EarnCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         match self {
             EarnCmd::Supply(cmd) => execute_transfer(cmd, BorrowLendOperation::Supply).await,
             EarnCmd::Withdraw(cmd) => execute_transfer(cmd, BorrowLendOperation::Withdraw).await,
@@ -40,7 +40,7 @@ impl EarnCmd {
 async fn execute_transfer(
     cmd: EarnTransferCmd,
     operation: BorrowLendOperation,
-) -> anyhow::Result<()> {
+) -> eyre::Result<()> {
     let (verb, past) = match operation {
         BorrowLendOperation::Supply => ("Supplying", "Supplied"),
         BorrowLendOperation::Withdraw => ("Withdrawing", "Withdrawn"),
@@ -101,7 +101,7 @@ pub struct EarnStatusCmd {
 }
 
 impl EarnStatusCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = HttpClient::new(self.chain);
         let tokens = client.spot_tokens().await?;
         let token = resolve_token(&tokens, &self.token)?;

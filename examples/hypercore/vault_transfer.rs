@@ -38,7 +38,7 @@ struct Cli {
 }
 
 #[tokio::main]
-async fn main() -> anyhow::Result<()> {
+async fn main() -> eyre::Result<()> {
     let _ = simple_logger::init_with_level(log::Level::Debug);
 
     let args = Cli::parse();
@@ -64,7 +64,7 @@ async fn main() -> anyhow::Result<()> {
                 .await?;
             println!("Withdrew ${} from vault {}", args.amount, args.vault);
         }
-        op => anyhow::bail!("unknown operation '{op}', use 'deposit' or 'withdraw'"),
+        op => eyre::bail!("unknown operation '{op}', use 'deposit' or 'withdraw'"),
     }
 
     Ok(())
