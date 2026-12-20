@@ -54,7 +54,7 @@ pub enum SubscribeCmd {
 }
 
 impl SubscribeCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         match self {
             Self::Trades(cmd) => cmd.run().await,
             Self::Bbo(cmd) => cmd.run().await,
@@ -93,7 +93,7 @@ pub struct TradesCmd {
 }
 
 impl TradesCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = HttpClient::new(self.chain);
         let resolved = resolve_asset_for_subscription(&client, &self.asset).await?;
 
@@ -153,7 +153,7 @@ pub struct BboCmd {
 }
 
 impl BboCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = HttpClient::new(self.chain);
         let resolved = resolve_asset_for_subscription(&client, &self.asset).await?;
 
@@ -222,7 +222,7 @@ pub struct OrderbookCmd {
 }
 
 impl OrderbookCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = HttpClient::new(self.chain);
         let resolved = resolve_asset_for_subscription(&client, &self.asset).await?;
 
@@ -298,7 +298,7 @@ pub struct CandlesCmd {
 }
 
 impl CandlesCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let subscription = Subscription::Candle {
             coin: self.coin.clone(),
             interval: self.interval.clone(),
@@ -367,7 +367,7 @@ pub struct AllMidsCmd {
 }
 
 impl AllMidsCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let filter_coins: Option<Vec<String>> = self
             .filter
             .as_ref()
@@ -435,7 +435,7 @@ pub struct OrderUpdatesCmd {
 }
 
 impl OrderUpdatesCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let subscription = Subscription::OrderUpdates { user: self.user };
         let banner = format!("Subscribing to order updates for {}...", self.user);
         stream(self.chain, subscription, banner, |msg| {
@@ -487,7 +487,7 @@ pub struct FillsCmd {
 }
 
 impl FillsCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let subscription = Subscription::UserFills { user: self.user };
         let banner = format!("Subscribing to fills for {}...", self.user);
         stream(self.chain, subscription, banner, |msg| {
@@ -529,8 +529,8 @@ async fn stream(
     chain: Chain,
     subscription: Subscription,
     banner: String,
-    mut on_message: impl FnMut(Incoming) -> anyhow::Result<()>,
-) -> anyhow::Result<()> {
+    mut on_message: impl FnMut(Incoming) -> eyre::Result<()>,
+) -> eyre::Result<()> {
     let mut ws = HttpClient::new(chain).websocket();
     ws.subscribe(subscription);
 

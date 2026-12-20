@@ -4,7 +4,7 @@ use alloy::{
     dyn_abi::{DynSolType, DynSolValue, TypedData, eip712::Resolver},
     primitives::Signature,
 };
-use anyhow::{Context, bail, ensure};
+use eyre::{ContextCompat as _, WrapErr as _, bail, ensure};
 use trezor_client::{
     client::Trezor,
     protos::{
@@ -23,7 +23,7 @@ pub(super) struct TypedDataStream {
 }
 
 impl TypedDataStream {
-    pub(super) fn new(data: &TypedData) -> anyhow::Result<Self> {
+    pub(super) fn new(data: &TypedData) -> eyre::Result<Self> {
         let domain_type = data.domain.encode_type();
         if data.primary_type != "EIP712Domain" {
             for definition in data.resolver.linearize(&data.primary_type)? {
@@ -52,7 +52,7 @@ impl TypedDataStream {
         })
     }
 
-    pub(super) fn sign(&self, client: &mut Trezor, path: Vec<u32>) -> anyhow::Result<Signature> {
+    pub(super) fn sign(&self, client: &mut Trezor, path: Vec<u32>) -> eyre::Result<Signature> {
         let result = self.sign_inner(client, path);
         if result.is_err() {
             // End an interrupted signing flow before another command uses the device.
@@ -61,7 +61,7 @@ impl TypedDataStream {
         result
     }
 
-    fn sign_inner(&self, client: &mut Trezor, path: Vec<u32>) -> anyhow::Result<Signature> {
+    fn sign_inner(&self, client: &mut Trezor, path: Vec<u32>) -> eyre::Result<Signature> {
         let mut request = protos::EthereumSignTypedData::new();
         request.address_n = path;
         request.set_primary_type(self.primary_type.clone());
@@ -105,7 +105,7 @@ impl TypedDataStream {
         }
     }
 
-    fn struct_members(&self, name: &str) -> anyhow::Result<Vec<EthereumStructMember>> {
+    fn struct_members(&self, name: &str) -> eyre::Result<Vec<EthereumStructMember>> {
         let DynSolType::CustomStruct {
             prop_names, tuple, ..
         } = self.resolver.resolve(name)?
@@ -124,7 +124,7 @@ impl TypedDataStream {
             .collect()
     }
 
-    fn value(&self, path: &[u32]) -> anyhow::Result<Vec<u8>> {
+    fn value(&self, path: &[u32]) -> eyre::Result<Vec<u8>> {
         let (root, path) = path.split_first().context("empty Trezor member path")?;
         let mut value = match root {
             0 => &self.domain,
@@ -160,7 +160,7 @@ impl TypedDataStream {
     }
 }
 
-fn field_type(ty: &DynSolType) -> anyhow::Result<EthereumFieldType> {
+fn field_type(ty: &DynSolType) -> eyre::Result<EthereumFieldType> {
     let mut field = EthereumFieldType::new();
     match ty {
         DynSolType::Uint(bits) | DynSolType::Int(bits) => {

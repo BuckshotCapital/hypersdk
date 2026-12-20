@@ -51,7 +51,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let market = markets
         .iter()
         .find(|market| market.tokens[0].name == args.token && market.tokens[1].name == "USDC")
-        .ok_or(anyhow::anyhow!("{} not found", args.token))?
+        .ok_or(eyre::eyre!("{} not found", args.token))?
         .clone();
 
     let nonce = SystemTime::now()

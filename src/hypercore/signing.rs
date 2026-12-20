@@ -17,8 +17,8 @@ use alloy::{
     primitives::{Address, B256},
     signers::{Signer, SignerSync},
 };
-use anyhow::Result;
 use chrono::{DateTime, Utc};
+use eyre::Result;
 
 /// Computes the EIP-712 signing hash for an Agent struct with the given connection ID.
 ///
@@ -36,7 +36,7 @@ pub async fn sign_l1_action<S: Signer + Send + Sync>(
     signer: &S,
     chain: Chain,
     connection_id: B256,
-) -> anyhow::Result<Signature> {
+) -> eyre::Result<Signature> {
     let agent = solidity::Agent::new(chain, connection_id);
     // Hardware signers need the typed fields, not just a precomputed hash.
     let typed_data = TypedData::from_struct(&agent, Some(CORE_MAINNET_EIP712_DOMAIN.clone()));

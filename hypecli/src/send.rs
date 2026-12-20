@@ -74,7 +74,7 @@ pub struct SendCmd {
 }
 
 impl SendCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = HttpClient::new(self.chain);
 
         let tokens = client.spot_tokens().await?;

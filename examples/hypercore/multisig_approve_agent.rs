@@ -88,7 +88,7 @@ struct Cli {
 }
 
 #[tokio::main]
-async fn main() -> anyhow::Result<()> {
+async fn main() -> eyre::Result<()> {
     let args = Cli::parse();
 
     // Initialize logger for debugging

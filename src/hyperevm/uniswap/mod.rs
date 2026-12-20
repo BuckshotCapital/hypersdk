@@ -19,7 +19,7 @@
 //! use hypersdk::hyperevm::uniswap::{self, Contracts};
 //! use hypersdk::Address;
 //!
-//! # async fn example() -> anyhow::Result<()> {
+//! # async fn example() -> eyre::Result<()> {
 //! let contracts = Contracts {
 //!     factory: "0x...".parse()?,
 //!     quoter: "0x...".parse()?,
@@ -45,7 +45,7 @@
 //! use hypersdk::hyperevm::uniswap::{self, Contracts};
 //! use hypersdk::Address;
 //!
-//! # async fn example() -> anyhow::Result<()> {
+//! # async fn example() -> eyre::Result<()> {
 //! # let contracts = Contracts {
 //! #     factory: "0x...".parse()?,
 //! #     quoter: "0x...".parse()?,
@@ -76,7 +76,7 @@ use alloy::{
     primitives::{U160, U256, U512, aliases::U24},
     transports::TransportError,
 };
-use anyhow::{Context, Result};
+use eyre::{ContextCompat as _, Result};
 use rust_decimal::{Decimal, MathematicalOps, dec, prelude::ToPrimitive};
 
 use crate::hyperevm::{
@@ -261,7 +261,7 @@ fn round_sqrt_x96_sq_at_scale(s_sq: U512, exp: i64, scale: u32) -> Option<Decima
 /// use hypersdk::hyperevm::uniswap::Contracts;
 /// use hypersdk::Address;
 ///
-/// # fn example() -> anyhow::Result<()> {
+/// # fn example() -> eyre::Result<()> {
 /// let contracts = Contracts {
 ///     factory: "0x...".parse()?,
 ///     quoter: "0x...".parse()?,
@@ -354,7 +354,7 @@ impl Position {
 /// ```no_run
 /// use hypersdk::hyperevm::uniswap::{self, Contracts};
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// let contracts = Contracts {
 ///     factory: "0x...".parse()?,
 ///     quoter: "0x...".parse()?,

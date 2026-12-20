@@ -28,7 +28,7 @@ pub enum VaultCmd {
 }
 
 impl VaultCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         match self {
             VaultCmd::Details(cmd) => cmd.run().await,
             VaultCmd::Deposit(cmd) => execute_transfer(cmd, true).await,
@@ -37,7 +37,7 @@ impl VaultCmd {
     }
 }
 
-async fn execute_transfer(cmd: VaultTransferCmd, is_deposit: bool) -> anyhow::Result<()> {
+async fn execute_transfer(cmd: VaultTransferCmd, is_deposit: bool) -> eyre::Result<()> {
     let (verb, past) = if is_deposit {
         ("Depositing", "Deposited")
     } else {
@@ -47,7 +47,7 @@ async fn execute_transfer(cmd: VaultTransferCmd, is_deposit: bool) -> anyhow::Re
     println!("{} ${} vault {}", verb, cmd.amount, cmd.vault);
     let usd = (cmd.amount * Decimal::from(1_000_000))
         .to_u64()
-        .ok_or_else(|| anyhow::anyhow!("vault transfer amount out of range"))?;
+        .ok_or_else(|| eyre::eyre!("vault transfer amount out of range"))?;
     cmd.signer
         .execute_default(client, |_, _| {
             Action::VaultTransfer(VaultTransfer {
@@ -90,7 +90,7 @@ pub struct VaultDetailsCmd {
 }
 
 impl VaultDetailsCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = hypercore::mainnet();
         let details = client.vault_details(self.vault, self.user).await?;
 

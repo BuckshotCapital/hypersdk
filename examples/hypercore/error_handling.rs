@@ -1,4 +1,4 @@
-//! Demonstrates how to downcast `anyhow::Error` to specific error types
+//! Demonstrates how to downcast `eyre::Report` to specific error types
 //! for programmatic error handling.
 
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -25,7 +25,7 @@ struct Cli {
 }
 
 #[tokio::main]
-async fn main() -> anyhow::Result<()> {
+async fn main() -> eyre::Result<()> {
     let _ = simple_logger::init_with_level(log::Level::Debug);
 
     let args = Cli::parse();

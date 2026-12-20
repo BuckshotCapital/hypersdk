@@ -55,10 +55,10 @@ pub(crate) async fn execute_multisig_action(
     multisig_config: &hypersdk::hypercore::MultiSigConfig,
     local: bool,
     trezor_args: &crate::trezor::TrezorArgs,
-) -> anyhow::Result<api::OkResponse> {
+) -> eyre::Result<api::OkResponse> {
     let lead_signer = signers
         .first()
-        .ok_or_else(|| anyhow::anyhow!("no signers found"))?;
+        .ok_or_else(|| eyre::eyre!("no signers found"))?;
 
     let action = MultiSigPayload {
         multi_sig_user: multi_sig_addr.to_string().to_lowercase(),
@@ -105,7 +105,7 @@ pub(crate) async fn execute_multisig_action(
         .await?;
     }
     if signatures.len() < multisig_config.threshold {
-        anyhow::bail!(
+        eyre::bail!(
             "not enough local signers: have {} but need {}",
             signatures.len(),
             multisig_config.threshold
@@ -131,7 +131,7 @@ pub(crate) async fn execute_multisig_action(
     match hl.send(req).await? {
         api::Response::Ok(response) => Ok(response),
         api::Response::Err(err) => {
-            anyhow::bail!("{err}");
+            eyre::bail!("{err}");
         }
     }
 }
@@ -145,7 +145,7 @@ async fn collect_remote_signatures(
     multi_sig_addr: Address,
     multisig_config: &hypersdk::hypercore::MultiSigConfig,
     trezor_args: &crate::trezor::TrezorArgs,
-) -> anyhow::Result<()> {
+) -> eyre::Result<()> {
     let key = SecretKey::generate();
 
     let pb = connecting_spinner();
@@ -215,7 +215,7 @@ async fn collect_remote_signatures(
         tokio::select! {
             _ = ctrl_c() => {
                 router.shutdown().await?;
-                anyhow::bail!("multisig signing cancelled");
+                eyre::bail!("multisig signing cancelled");
             }
             Some(signature) = rx.recv() => {
                 writeln!(&mut msgs, "> Receive signature {signature}")?;
@@ -241,14 +241,14 @@ pub(super) fn validate_proposal(
     action: &MultiSigPayload,
     expected_account: Address,
     authorized_users: &[Address],
-) -> anyhow::Result<()> {
+) -> eyre::Result<()> {
     let account: Address = action.multi_sig_user.parse()?;
-    anyhow::ensure!(
+    eyre::ensure!(
         account == expected_account,
         "proposal targets {account}, expected {expected_account}"
     );
     let lead: Address = action.outer_signer.parse()?;
-    anyhow::ensure!(
+    eyre::ensure!(
         authorized_users.contains(&lead),
         "proposal leader {lead} is not an authorized signer"
     );
@@ -264,9 +264,9 @@ fn record_signature(
     authorized_users: &[Address],
     signatures: &mut Vec<Signature>,
     signed_addresses: &mut Vec<Address>,
-) -> anyhow::Result<bool> {
+) -> eyre::Result<bool> {
     let address = action.recover(&signature, nonce, chain)?;
-    anyhow::ensure!(
+    eyre::ensure!(
         authorized_users.contains(&address),
         "signature from unauthorized user {address}"
     );
@@ -309,7 +309,7 @@ pub(super) mod proto {
 
     impl codec::Decoder for Codec {
         type Item = Message;
-        type Error = anyhow::Error;
+        type Error = eyre::Report;
 
         fn decode(&mut self, src: &mut BytesMut) -> Result<Option<Self::Item>, Self::Error> {
             let payload = match self.inner.decode(src)? {
@@ -325,7 +325,7 @@ pub(super) mod proto {
     }
 
     impl codec::Encoder<Message> for Codec {
-        type Error = anyhow::Error;
+        type Error = eyre::Report;
 
         fn encode(&mut self, item: Message, dst: &mut BytesMut) -> Result<(), Self::Error> {
             let msg = rmp_serde::to_vec(&item)?;

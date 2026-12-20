@@ -28,7 +28,7 @@
 //! ```no_run
 //! use hypersdk::hyperevm::{self, ERC20, Address};
 //!
-//! # async fn example() -> anyhow::Result<()> {
+//! # async fn example() -> eyre::Result<()> {
 //! let provider = hyperevm::mainnet().await?;
 //! let token_address: Address = "0x...".parse()?;
 //! let token = ERC20::new(token_address, provider);
@@ -127,7 +127,7 @@ pub async fn mainnet() -> Result<impl Provider, TransportError> {
 /// use hypersdk::hyperevm;
 /// use alloy::signers::local::PrivateKeySigner;
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// let signer: PrivateKeySigner = "your_key".parse()?;
 /// let provider = hyperevm::mainnet_with_signer(signer).await?;
 /// // Can now send transactions
@@ -150,7 +150,7 @@ where
 /// ```no_run
 /// use hypersdk::hyperevm;
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// let provider = hyperevm::mainnet_with_url("https://custom-rpc.example.com").await?;
 /// # Ok(())
 /// # }
@@ -168,7 +168,7 @@ pub async fn mainnet_with_url(url: &str) -> Result<impl Provider, TransportError
 /// use hypersdk::hyperevm;
 /// use alloy::signers::local::PrivateKeySigner;
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// let signer: PrivateKeySigner = "your_key".parse()?;
 /// let provider = hypersdk::hyperevm::mainnet_with_signer_and_url(
 ///     "https://custom-rpc.example.com",

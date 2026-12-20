@@ -1,7 +1,7 @@
 //! Standalone fetchers for market and token metadata, and the wire types they parse.
 
 use alloy::primitives::{B128, U256};
-use anyhow::Context;
+use eyre::{ContextCompat as _, WrapErr as _};
 use reqwest::IntoUrl;
 use rust_decimal::Decimal;
 use serde::Deserialize;
@@ -29,7 +29,7 @@ fn post_info(
 async fn raw_spot_markets(
     core_url: impl IntoUrl,
     client: reqwest::Client,
-) -> anyhow::Result<SpotTokens> {
+) -> eyre::Result<SpotTokens> {
     let resp = post_info(&client, core_url, &InfoRequest::SpotMeta)?
         .send()
         .await?;
@@ -48,7 +48,7 @@ async fn raw_spot_markets(
 /// # {
 /// use hypersdk::hypercore;
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// let url = hypercore::mainnet_url();
 /// let client = reqwest::Client::new();
 /// let tokens = hypercore::spot_tokens(url, client).await?;
@@ -64,7 +64,7 @@ async fn raw_spot_markets(
 pub async fn spot_tokens(
     core_url: impl IntoUrl,
     client: reqwest::Client,
-) -> anyhow::Result<Vec<SpotToken>> {
+) -> eyre::Result<Vec<SpotToken>> {
     let data = raw_spot_markets(core_url, client).await?;
 
     let spot_tokens: Vec<_> = data.tokens.into_iter().map(SpotToken::from).collect();
@@ -83,7 +83,7 @@ pub async fn spot_tokens(
 /// # {
 /// use hypersdk::hypercore;
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// let url = hypercore::mainnet_url();
 /// let client = reqwest::Client::new();
 /// let markets = hypercore::spot_markets(url, client).await?;
@@ -99,7 +99,7 @@ pub async fn spot_tokens(
 pub async fn spot_markets(
     core_url: impl IntoUrl,
     client: reqwest::Client,
-) -> anyhow::Result<Vec<SpotMarket>> {
+) -> eyre::Result<Vec<SpotMarket>> {
     let data = raw_spot_markets(core_url, client).await?;
     let mut markets = Vec::with_capacity(data.universe.len());
 
@@ -149,7 +149,7 @@ pub async fn spot_markets(
 /// # {
 /// use hypersdk::hypercore;
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// let url = hypercore::mainnet_url();
 /// let client = reqwest::Client::new();
 /// let dexes = hypercore::perp_dexes(url, client).await?;
@@ -162,10 +162,7 @@ pub async fn spot_markets(
 /// # }
 /// # }
 /// ```
-pub async fn perp_dexes(
-    core_url: impl IntoUrl,
-    client: reqwest::Client,
-) -> anyhow::Result<Vec<Dex>> {
+pub async fn perp_dexes(core_url: impl IntoUrl, client: reqwest::Client) -> eyre::Result<Vec<Dex>> {
     let resp = post_info(&client, core_url, &InfoRequest::PerpDexs)?
         .send()
         .await
@@ -188,10 +185,7 @@ pub async fn perp_dexes(
 
 /// Misspelled alias of [`perp_dexes`].
 #[deprecated(since = "0.2.9", note = "use perp_dexes instead")]
-pub async fn perp_dexs(
-    core_url: impl IntoUrl,
-    client: reqwest::Client,
-) -> anyhow::Result<Vec<Dex>> {
+pub async fn perp_dexs(core_url: impl IntoUrl, client: reqwest::Client) -> eyre::Result<Vec<Dex>> {
     perp_dexes(core_url, client).await
 }
 
@@ -208,7 +202,7 @@ pub async fn perp_markets(
     core_url: impl IntoUrl,
     client: reqwest::Client,
     dex: Option<Dex>,
-) -> anyhow::Result<Vec<PerpMarket>> {
+) -> eyre::Result<Vec<PerpMarket>> {
     let url = core_url.into_url()?;
 
     // get it to gather the collateral token
@@ -255,7 +249,7 @@ pub async fn perp_markets(
 ///
 /// It is the token's `index` field, not its position in the `tokens` array. Token indices
 /// have gaps, so the two only agree for the tokens listed before the first gap.
-fn collateral_token(tokens: &[Token], index: usize) -> anyhow::Result<SpotToken> {
+fn collateral_token(tokens: &[Token], index: usize) -> eyre::Result<SpotToken> {
     let token = tokens
         .iter()
         .find(|token| token.index == index)
@@ -267,7 +261,7 @@ fn collateral_token(tokens: &[Token], index: usize) -> anyhow::Result<SpotToken>
 pub async fn outcome_meta(
     core_url: impl IntoUrl,
     client: reqwest::Client,
-) -> anyhow::Result<OutcomeMeta> {
+) -> eyre::Result<OutcomeMeta> {
     let resp = post_info(&client, core_url, &InfoRequest::OutcomeMeta)?
         .send()
         .await
@@ -283,7 +277,7 @@ pub async fn outcome_meta(
 pub async fn outcomes(
     core_url: impl IntoUrl,
     client: reqwest::Client,
-) -> anyhow::Result<Vec<OutcomeMarket>> {
+) -> eyre::Result<Vec<OutcomeMarket>> {
     let meta = outcome_meta(core_url, client).await?;
     Ok(outcome_markets(&meta))
 }

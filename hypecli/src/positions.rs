@@ -76,7 +76,7 @@ pub struct PositionsCmd {
 }
 
 impl PositionsCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = hypercore::HttpClient::new(hypersdk::hypercore::Chain::Mainnet);
 
         let state = client
@@ -106,7 +106,7 @@ impl PositionsCmd {
     fn print_pretty(
         &self,
         positions: &[hypersdk::hypercore::types::AssetPosition],
-    ) -> anyhow::Result<()> {
+    ) -> eyre::Result<()> {
         if positions.is_empty() {
             let filter = self
                 .coin
@@ -165,7 +165,7 @@ impl PositionsCmd {
     fn print_table(
         &self,
         positions: &[hypersdk::hypercore::types::AssetPosition],
-    ) -> anyhow::Result<()> {
+    ) -> eyre::Result<()> {
         let mut writer = tabwriter::TabWriter::new(std::io::stdout());
 
         writeln!(
@@ -200,7 +200,7 @@ impl PositionsCmd {
     fn print_json(
         &self,
         positions: &[hypersdk::hypercore::types::AssetPosition],
-    ) -> anyhow::Result<()> {
+    ) -> eyre::Result<()> {
         let output: Vec<PositionOutput> = positions
             .iter()
             .map(|p| {

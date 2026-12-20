@@ -145,7 +145,7 @@ impl ActionArgs {
         &self,
         client: HttpClient,
         build: impl FnOnce(Address, u64) -> Action,
-    ) -> anyhow::Result<OkResponse> {
+    ) -> eyre::Result<OkResponse> {
         self.try_execute(client, |account, nonce| Ok(build(account, nonce)))
             .await
     }
@@ -153,13 +153,13 @@ impl ActionArgs {
     pub async fn try_execute(
         &self,
         client: HttpClient,
-        build: impl FnOnce(Address, u64) -> anyhow::Result<Action>,
-    ) -> anyhow::Result<OkResponse> {
+        build: impl FnOnce(Address, u64) -> eyre::Result<Action>,
+    ) -> eyre::Result<OkResponse> {
         if let Some(account) = self.multi_sig_addr {
             let config = client
                 .multi_sig_config(account)
                 .await?
-                .ok_or_else(|| anyhow::anyhow!("{account} is not a multisig account"))?;
+                .ok_or_else(|| eyre::eyre!("{account} is not a multisig account"))?;
             let signers = find_signers(&self.signer, &config.authorized_users).await?;
             let nonce = NonceHandler::default().next();
             let action = build(account, nonce)?;
@@ -183,7 +183,7 @@ impl ActionArgs {
             .await?;
         match client.send(request).await? {
             Response::Ok(response) => Ok(response),
-            Response::Err(error) => anyhow::bail!("{error}"),
+            Response::Err(error) => eyre::bail!("{error}"),
         }
     }
 
@@ -191,15 +191,15 @@ impl ActionArgs {
         &self,
         client: HttpClient,
         build: impl FnOnce(Address, u64) -> Action,
-    ) -> anyhow::Result<()> {
+    ) -> eyre::Result<()> {
         Response::Ok(self.execute(client, build).await?).into_default()
     }
 
     pub async fn try_execute_default(
         &self,
         client: HttpClient,
-        build: impl FnOnce(Address, u64) -> anyhow::Result<Action>,
-    ) -> anyhow::Result<()> {
+        build: impl FnOnce(Address, u64) -> eyre::Result<Action>,
+    ) -> eyre::Result<()> {
         Response::Ok(self.try_execute(client, build).await?).into_default()
     }
 }

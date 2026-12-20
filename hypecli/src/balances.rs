@@ -98,7 +98,7 @@ pub struct BalanceCmd {
 }
 
 impl BalanceCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let core = hypercore::mainnet();
 
         // Query spot balances
@@ -134,7 +134,7 @@ impl BalanceCmd {
         spot_balances: &[UserBalance],
         perp_state: &ClearinghouseState,
         dex_states: &[(String, ClearinghouseState)],
-    ) -> anyhow::Result<()> {
+    ) -> eyre::Result<()> {
         // Spot balances
         println!("=== Spot Balances ===");
         if spot_balances.is_empty() {
@@ -162,7 +162,7 @@ impl BalanceCmd {
         spot_balances: &[UserBalance],
         perp_state: &ClearinghouseState,
         dex_states: &[(String, ClearinghouseState)],
-    ) -> anyhow::Result<()> {
+    ) -> eyre::Result<()> {
         let mut writer = tabwriter::TabWriter::new(stdout());
 
         // Header
@@ -206,7 +206,7 @@ impl BalanceCmd {
         spot_balances: &[UserBalance],
         perp_state: &ClearinghouseState,
         dex_states: &[(String, ClearinghouseState)],
-    ) -> anyhow::Result<()> {
+    ) -> eyre::Result<()> {
         let output = BalanceOutput {
             spot: spot_balances
                 .iter()

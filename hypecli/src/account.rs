@@ -28,7 +28,7 @@ pub enum AccountCmd {
 }
 
 impl AccountCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         match self {
             Self::Create(cmd) => cmd.run().await,
             Self::List(cmd) => cmd.run().await,
@@ -66,7 +66,7 @@ pub struct CreateCmd {
 }
 
 impl CreateCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let dir = keystore_dir()?;
 
         // Create the keystore directory if it doesn't exist
@@ -75,7 +75,7 @@ impl CreateCmd {
         // Check if keystore already exists
         let keystore_path = dir.join(&self.name);
         if keystore_path.exists() {
-            anyhow::bail!("Keystore '{}' already exists", self.name);
+            eyre::bail!("Keystore '{}' already exists", self.name);
         }
 
         // Get password
@@ -85,7 +85,7 @@ impl CreateCmd {
                 let pass = rpassword::prompt_password("Enter password for keystore: ")?;
                 let confirm = rpassword::prompt_password("Confirm password: ")?;
                 if pass != confirm {
-                    anyhow::bail!("Passwords do not match");
+                    eyre::bail!("Passwords do not match");
                 }
                 pass
             }
@@ -114,7 +114,7 @@ impl CreateCmd {
 pub struct ListCmd {}
 
 impl ListCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let dir = keystore_dir()?;
 
         if !dir.exists() {
@@ -172,7 +172,7 @@ pub struct TestSignerCmd {
 }
 
 impl TestSignerCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let msg = b"hypecli test";
 
         println!("Scanning for Trezor...");
@@ -182,7 +182,7 @@ impl TestSignerCmd {
         {
             println!("  Found Trezor account: {}", signer.address());
             let signature = signer.sign_message(msg).await?;
-            anyhow::ensure!(
+            eyre::ensure!(
                 signature.recover_address_from_msg(msg)? == signer.address(),
                 "Trezor test signature does not match the selected address"
             );
@@ -205,6 +205,6 @@ impl TestSignerCmd {
             }
         }
 
-        anyhow::bail!("No hardware wallet found")
+        eyre::bail!("No hardware wallet found")
     }
 }

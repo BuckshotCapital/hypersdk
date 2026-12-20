@@ -40,7 +40,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let token = tokens
         .iter()
         .find(|token| token.name == args.token)
-        .ok_or(anyhow::anyhow!("{} not found", args.token))?
+        .ok_or(eyre::eyre!("{} not found", args.token))?
         .clone();
 
     let nonce = SystemTime::now()

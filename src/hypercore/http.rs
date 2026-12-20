@@ -11,7 +11,7 @@
 //! use hypersdk::hypercore;
 //! use hypersdk::Address;
 //!
-//! # async fn example() -> anyhow::Result<()> {
+//! # async fn example() -> eyre::Result<()> {
 //! let client = hypercore::mainnet();
 //! let user: Address = "0x...".parse()?;
 //! let balances = client.user_balances(user).await?;
@@ -28,7 +28,7 @@
 //! ```no_run
 //! use hypersdk::hypercore::{self, types::*, PrivateKeySigner};
 //!
-//! # async fn example() -> anyhow::Result<()> {
+//! # async fn example() -> eyre::Result<()> {
 //! let client = hypercore::mainnet();
 //! let signer: PrivateKeySigner = "your_key".parse()?;
 //!
@@ -48,8 +48,8 @@ use alloy::{
     primitives::{Address, Bytes},
     signers::{Signer, SignerSync},
 };
-use anyhow::{Context, Result, anyhow};
 use chrono::{DateTime, Utc};
+use eyre::{Result, WrapErr as _, eyre};
 use rust_decimal::{Decimal, prelude::ToPrimitive};
 use serde::Deserialize;
 use url::Url;
@@ -229,7 +229,7 @@ impl Client {
     /// ```no_run
     /// use hypersdk::hypercore;
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = hypercore::mainnet();
     /// let perps = client.perps().await?;
     ///
@@ -257,7 +257,7 @@ impl Client {
     ///
     /// ```no_run
     /// # use hypersdk::hypercore;
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = hypercore::mainnet();
     ///
     /// // Get available DEXes
@@ -286,7 +286,7 @@ impl Client {
     ///
     /// ```no_run
     /// # use hypersdk::hypercore;
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = hypercore::mainnet();
     /// let dexes = client.perp_dexes().await?;
     ///
@@ -313,7 +313,7 @@ impl Client {
     /// ```no_run
     /// use hypersdk::hypercore;
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = hypercore::mainnet();
     /// let spots = client.spot().await?;
     ///
@@ -334,7 +334,7 @@ impl Client {
     /// ```no_run
     /// use hypersdk::hypercore;
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = hypercore::mainnet();
     /// let tokens = client.spot_tokens().await?;
     ///
@@ -355,7 +355,7 @@ impl Client {
     /// ```no_run
     /// use hypersdk::hypercore;
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = hypercore::testnet();
     /// let meta = client.outcome_meta().await?;
     /// # Ok(())
@@ -375,7 +375,7 @@ impl Client {
     /// ```no_run
     /// use hypersdk::hypercore;
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = hypercore::testnet();
     /// let markets = client.outcomes().await?;
     /// for m in markets {
@@ -412,7 +412,7 @@ impl Client {
     /// use hypersdk::hypercore;
     /// use hypersdk::Address;
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = hypercore::mainnet();
     /// let user: Address = "0x...".parse()?;
     /// let orders = client.open_orders(user, None).await?;
@@ -444,7 +444,7 @@ impl Client {
     /// ```no_run
     /// use hypersdk::hypercore;
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = hypercore::mainnet();
     /// let mids = client.all_mids(None).await?;
     ///
@@ -559,7 +559,7 @@ impl Client {
     /// use hypersdk::hypercore::{self, CandleInterval};
     /// use chrono::{Utc, Duration};
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = hypercore::mainnet();
     ///
     /// // Get last 100 15-minute candles
@@ -605,7 +605,7 @@ impl Client {
     /// use hypersdk::hypercore;
     /// use hypersdk::Address;
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = hypercore::mainnet();
     /// let user: Address = "0x...".parse()?;
     /// let balances = client.user_balances(user).await?;
@@ -638,7 +638,7 @@ impl Client {
     /// use hypersdk::hypercore;
     /// use hypersdk::Address;
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = hypercore::mainnet();
     /// let user: Address = "0x...".parse()?;
     /// let fees = client.user_fees(user).await?;
@@ -667,7 +667,7 @@ impl Client {
     /// use hypersdk::hypercore;
     /// use hypersdk::Address;
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = hypercore::mainnet();
     /// let user: Address = "0x...".parse()?;
     /// let state = client.clearinghouse_state(user, None).await?;
@@ -727,7 +727,7 @@ impl Client {
     /// ```no_run
     /// use hypersdk::hypercore;
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = hypercore::mainnet();
     ///
     /// // Get BTC funding rates from the last 24 hours
@@ -772,7 +772,7 @@ impl Client {
     /// ```no_run
     /// use hypersdk::hypercore;
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = hypercore::mainnet();
     /// let multisig_addr = "0x1234567890abcdef1234567890abcdef12345678".parse()?;
     ///
@@ -807,7 +807,7 @@ impl Client {
     /// ```no_run
     /// use hypersdk::hypercore;
     /// use alloy::primitives::address;
-    /// async fn example() -> anyhow::Result<()> {
+    /// async fn example() -> eyre::Result<()> {
     ///     let client = hypercore::mainnet();
     ///     let user = address!("0000000000000000000000000000000000000000");
     ///     let agents = client.api_agents(user).await?;
@@ -840,7 +840,7 @@ impl Client {
     /// use hypersdk::hypercore;
     /// use hypersdk::Address;
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = hypercore::mainnet();
     /// let vault: Address = "0xdfc24b077bc1425ad1dea75bcb6f8158e10df303".parse()?;
     ///
@@ -886,7 +886,7 @@ impl Client {
     /// use hypersdk::hypercore;
     /// use hypersdk::Address;
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = hypercore::mainnet();
     /// let user: Address = "0x...".parse()?;
     ///
@@ -919,7 +919,7 @@ impl Client {
     /// use hypersdk::hypercore;
     /// use hypersdk::Address;
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = hypercore::mainnet();
     /// let addr: Address = "0x...".parse()?;
     ///
@@ -964,7 +964,7 @@ impl Client {
     /// use hypersdk::hypercore;
     /// use hypersdk::Address;
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = hypercore::mainnet();
     /// let master: Address = "0x...".parse()?;
     ///
@@ -1086,7 +1086,7 @@ impl Client {
     /// ```no_run
     /// use hypersdk::hypercore::{self, types::*, PrivateKeySigner};
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = hypercore::mainnet();
     /// let signer: PrivateKeySigner = "your_key".parse()?;
     ///
@@ -1133,7 +1133,7 @@ impl Client {
     /// ```no_run
     /// use hypersdk::hypercore::{self, NonceHandler};
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = hypercore::testnet();
     /// let signer: hypercore::PrivateKeySigner = "your_key".parse()?;
     /// let nonce_handler = NonceHandler::default();
@@ -1269,7 +1269,7 @@ impl Client {
     /// use alloy::primitives::address;
     /// use alloy::signers::local::PrivateKeySigner;
     ///
-    /// async fn example() -> anyhow::Result<()> {
+    /// async fn example() -> eyre::Result<()> {
     ///     let client = hypercore::mainnet();
     ///     let signer = PrivateKeySigner::random();
     ///     let agent = address!("0x97271b6b7f3b23a2f4700ae671b05515ae5c3319");
@@ -1350,7 +1350,7 @@ impl Client {
     /// use alloy::primitives::address;
     /// use alloy::signers::local::PrivateKeySigner;
     ///
-    /// async fn example() -> anyhow::Result<()> {
+    /// async fn example() -> eyre::Result<()> {
     ///     let client = hypercore::mainnet();
     ///     let signer = PrivateKeySigner::random();
     ///     let authorized_users = vec![
@@ -1411,7 +1411,7 @@ impl Client {
     ) -> Result<()> {
         let destination = token
             .cross_chain_address
-            .ok_or_else(|| anyhow!("token {token} doesn't have a cross chain address"))?;
+            .ok_or_else(|| eyre!("token {token} doesn't have a cross chain address"))?;
 
         self.spot_send(
             signer,
@@ -1495,7 +1495,7 @@ impl Client {
         destination_dex: AssetTarget,
     ) -> Result<()> {
         if token.name != "USDC" {
-            return Err(anyhow!(
+            return Err(eyre!(
                 "only USDC is accepted, tried to transfer {}",
                 token.name
             ));
@@ -1562,7 +1562,7 @@ impl Client {
     ) -> Result<()> {
         let usd_raw = (usd * rust_decimal::Decimal::from(1_000_000))
             .to_u64()
-            .ok_or_else(|| anyhow!("vault_transfer: usd amount out of range: {usd}"))?;
+            .ok_or_else(|| eyre!("vault_transfer: usd amount out of range: {usd}"))?;
         let action = VaultTransfer {
             vault_address,
             is_deposit,
@@ -1794,7 +1794,7 @@ impl Client {
     /// use hypersdk::hypercore;
     /// use hypersdk::Address;
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = hypercore::mainnet();
     /// let user: Address = "0x...".parse()?;
     /// let builder: Address = "0x...".parse()?;
@@ -1820,7 +1820,7 @@ impl Client {
     /// ```no_run
     /// use hypersdk::hypercore;
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = hypercore::mainnet();
     /// let user: hypersdk::Address = "0x...".parse()?;
     /// let mode = client.abstraction_mode(user).await?;
@@ -1837,7 +1837,7 @@ impl Client {
             .send_info_request("user_abstraction_mode", &req)
             .await?;
         AbstractionMode::from_api_str(&s)
-            .map_err(|e| anyhow!("failed to parse user abstraction mode: {e}"))
+            .map_err(|e| eyre!("failed to parse user abstraction mode: {e}"))
     }
 
     /// Query whether HIP-3 DEX abstraction is enabled for a user.
@@ -1964,7 +1964,7 @@ impl Client {
     /// ```no_run
     /// use hypersdk::hypercore::{self, types::*, PrivateKeySigner};
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = hypercore::mainnet();
     ///
     /// // Parse the signers for the multisig wallet
@@ -2168,7 +2168,7 @@ impl Client {
     /// ```no_run
     /// use hypersdk::hypercore;
     ///
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// let client = hypercore::mainnet();
     /// for dex in client.perp_dex_details().await? {
     ///     println!("{} oracle signers: {:?}", dex.name, dex.sub_deployers_for("setOracle"));
@@ -3651,7 +3651,7 @@ where
     /// #     signers: Vec<PrivateKeySigner>,
     /// #     multisig_address: Address,
     /// #     destination: Address,
-    /// # ) -> anyhow::Result<()> {
+    /// # ) -> eyre::Result<()> {
     /// let client = hypercore::mainnet();
     /// let nonce = chrono::Utc::now().timestamp_millis() as u64;
     ///
@@ -3720,7 +3720,7 @@ where
     /// #     signers: Vec<PrivateKeySigner>,
     /// #     multisig_address: Address,
     /// #     destination: Address,
-    /// # ) -> anyhow::Result<()> {
+    /// # ) -> eyre::Result<()> {
     /// let client = hypercore::mainnet();
     /// let nonce = chrono::Utc::now().timestamp_millis() as u64;
     ///

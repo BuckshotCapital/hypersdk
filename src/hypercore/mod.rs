@@ -20,7 +20,7 @@
 //! # {
 //! use hypersdk::hypercore;
 //!
-//! # async fn example() -> anyhow::Result<()> {
+//! # async fn example() -> eyre::Result<()> {
 //! let client = hypercore::mainnet();
 //!
 //! // Get perpetual markets
@@ -49,7 +49,7 @@
 //! use hypersdk::hypercore::{self, types::*, ws::Event};
 //! use futures::StreamExt;
 //!
-//! # async fn example() -> anyhow::Result<()> {
+//! # async fn example() -> eyre::Result<()> {
 //! let mut ws = hypercore::mainnet_ws();
 //!
 //! // Subscribe to trades and order book
@@ -89,7 +89,7 @@
 //! # {
 //! use hypersdk::hypercore::{self, types::*, PrivateKeySigner};
 //!
-//! # async fn example() -> anyhow::Result<()> {
+//! # async fn example() -> eyre::Result<()> {
 //! let client = hypercore::mainnet();
 //! let signer: PrivateKeySigner = "your_private_key".parse()?;
 //!
@@ -125,11 +125,11 @@ use alloy::{
     dyn_abi::Eip712Domain,
     primitives::{B128, U256, address},
 };
-use anyhow::Context;
 use chrono::Utc;
 use either::Either;
 /// Re-export error types.
 pub use error::{ActionError, ApiError};
+use eyre::{ContextCompat as _, WrapErr as _};
 use rust_decimal::{Decimal, MathematicalOps, RoundingStrategy, prelude::ToPrimitive};
 use serde::{Deserialize, Serialize};
 /// Re-import types.
@@ -215,7 +215,7 @@ pub use ws::Connection as WebSocket;
 /// # {
 /// use hypersdk::hypercore::{self, NonceHandler};
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// let client = hypercore::mainnet();
 /// let nonce_handler = NonceHandler::default();
 ///
@@ -894,7 +894,7 @@ impl PriceTick {
 /// # {
 /// use hypersdk::hypercore;
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// let client = hypercore::mainnet();
 /// let perps = client.perps().await?;
 ///
@@ -1041,7 +1041,7 @@ impl PerpMarket {
 /// # {
 /// use hypersdk::hypercore;
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// let client = hypercore::mainnet();
 /// let spots = client.spot().await?;
 ///
@@ -1337,7 +1337,7 @@ mod tick_tests {
 /// # {
 /// use hypersdk::hypercore;
 ///
-/// # async fn example() -> anyhow::Result<()> {
+/// # async fn example() -> eyre::Result<()> {
 /// let client = hypercore::mainnet();
 /// let tokens = client.spot_tokens().await?;
 ///
@@ -1431,7 +1431,7 @@ impl SpotToken {
     /// # #[cfg(feature = "http")]
     /// # {
     /// # use hypersdk::hypercore;
-    /// # async fn example() -> anyhow::Result<()> {
+    /// # async fn example() -> eyre::Result<()> {
     /// # let client = hypercore::mainnet();
     /// let tokens = client.spot_tokens().await?;
     /// let evm_tokens: Vec<_> = tokens.into_iter()
@@ -1660,7 +1660,7 @@ pub struct RecurringEvent {
 }
 
 impl std::str::FromStr for RecurringEvent {
-    type Err = anyhow::Error;
+    type Err = eyre::Report;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         let mut map = std::collections::HashMap::new();

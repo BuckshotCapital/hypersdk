@@ -9,10 +9,10 @@ use alloy::{
     primitives::{Address, B256, ChainId, Signature, U256, normalize_v},
     signers::Signer,
 };
-use anyhow::Context;
 use async_trait::async_trait;
 use bip32::{ChildNumber, DerivationPath, XPub};
 use clap::Args;
+use eyre::WrapErr as _;
 use trezor_client::{
     client::{Trezor, handle_interaction},
     protos,
@@ -48,7 +48,7 @@ impl TrezorArgs {
         self.trezor_path.is_some() || self.trezor_index.is_some()
     }
 
-    fn selected_path(&self) -> anyhow::Result<Option<DerivationPath>> {
+    fn selected_path(&self) -> eyre::Result<Option<DerivationPath>> {
         match (&self.trezor_path, self.trezor_index) {
             (Some(path), _) => Ok(Some(path.clone())),
             (None, Some(index)) => Ok(Some(path_for(index)?)),
@@ -57,40 +57,40 @@ impl TrezorArgs {
     }
 }
 
-fn parse_path(value: &str) -> anyhow::Result<DerivationPath> {
+fn parse_path(value: &str) -> eyre::Result<DerivationPath> {
     let path: DerivationPath = value.parse().context("invalid Trezor derivation path")?;
-    anyhow::ensure!(
+    eyre::ensure!(
         !path.is_empty() && path.len() <= 10,
         "Trezor paths must have 1–10 components"
     );
     Ok(path)
 }
 
-fn path_for(index: u32) -> anyhow::Result<DerivationPath> {
+fn path_for(index: u32) -> eyre::Result<DerivationPath> {
     let mut path: DerivationPath = PARENT_PATH.parse()?;
     path.push(ChildNumber::new(index, false)?);
     Ok(path)
 }
 
-fn address_for(xpub: &XPub, index: u32) -> anyhow::Result<Address> {
+fn address_for(xpub: &XPub, index: u32) -> eyre::Result<Address> {
     let child = xpub.derive_child(ChildNumber::new(index, false)?)?;
     let key = child.public_key().to_sec1_point(false);
     Ok(Address::from_raw_public_key(&key.as_bytes()[1..]))
 }
 
 trait AddressSource {
-    fn address(&mut self, path: &DerivationPath) -> anyhow::Result<Address>;
-    fn public_key(&mut self) -> anyhow::Result<XPub>;
+    fn address(&mut self, path: &DerivationPath) -> eyre::Result<Address>;
+    fn public_key(&mut self) -> eyre::Result<XPub>;
 }
 
 impl AddressSource for Trezor {
-    fn address(&mut self, path: &DerivationPath) -> anyhow::Result<Address> {
+    fn address(&mut self, path: &DerivationPath) -> eyre::Result<Address> {
         self.ethereum_get_address(path.iter().map(u32::from).collect())?
             .parse()
             .context("invalid Ethereum address returned by Trezor")
     }
 
-    fn public_key(&mut self) -> anyhow::Result<XPub> {
+    fn public_key(&mut self) -> eyre::Result<XPub> {
         let mut request = protos::EthereumGetPublicKey::new();
         request.address_n = PARENT_PATH
             .parse::<DerivationPath>()?
@@ -117,7 +117,7 @@ impl PathCache {
         parse_path(fs::read_to_string(file).ok()?.trim()).ok()
     }
 
-    fn save(&self, address: Address, path: &DerivationPath) -> anyhow::Result<()> {
+    fn save(&self, address: Address, path: &DerivationPath) -> eyre::Result<()> {
         if let Some(directory) = &self.0 {
             fs::create_dir_all(directory)?;
             let mut file = tempfile::NamedTempFile::new_in(directory)?;
@@ -134,7 +134,7 @@ fn discover(
     filter_by: Option<&[Address]>,
     first_only: bool,
     cache: &PathCache,
-) -> anyhow::Result<Vec<(DerivationPath, Address)>> {
+) -> eyre::Result<Vec<(DerivationPath, Address)>> {
     if filter_by.is_some_and(|addresses| addresses.is_empty()) {
         return Ok(Vec::new());
     }
@@ -142,7 +142,7 @@ fn discover(
     if selected.is_some() || filter_by.is_none() {
         let path = selected.unwrap_or(path_for(0)?);
         let address = device.address(&path)?;
-        anyhow::ensure!(
+        eyre::ensure!(
             filter_by.is_none_or(|addresses| addresses.contains(&address)),
             "Trezor address {address} at {path} is not an authorized signer"
         );
@@ -172,7 +172,7 @@ fn discover(
         let address = address_for(&xpub, index)?;
         if remaining.contains(&address) {
             let path = path_for(index)?;
-            anyhow::ensure!(
+            eyre::ensure!(
                 device.address(&path)? == address,
                 "Trezor address does not match the derived public key at {path}"
             );
@@ -190,7 +190,7 @@ pub fn find_signers(
     args: &TrezorArgs,
     filter_by: Option<&[Address]>,
     first_only: bool,
-) -> anyhow::Result<Vec<TrezorTypedDataSigner>> {
+) -> eyre::Result<Vec<TrezorTypedDataSigner>> {
     if filter_by.is_some_and(|addresses| addresses.is_empty()) {
         return Ok(Vec::new());
     }
@@ -204,7 +204,7 @@ pub fn find_signers(
     let found = discover(&mut client, args, filter_by, first_only, &cache)?;
     let session_id = client
         .features()
-        .ok_or_else(|| anyhow::anyhow!("could not retrieve Trezor features"))?
+        .ok_or_else(|| eyre::eyre!("could not retrieve Trezor features"))?
         .session_id()
         .to_vec();
     Ok(found
@@ -291,10 +291,10 @@ fn verify_typed_data_signature(
 }
 
 impl TrezorTypedDataSigner {
-    fn client(&self) -> anyhow::Result<Trezor> {
+    fn client(&self) -> eyre::Result<Trezor> {
         let mut client = trezor_client::unique(false)?;
         client.init_device(Some(self.session_id.clone()))?;
-        anyhow::ensure!(
+        eyre::ensure!(
             client.address(&self.path)? == self.address,
             "connected Trezor wallet does not match signer {} at {}",
             self.address,
@@ -308,7 +308,7 @@ fn signature_from_trezor(
     signature: trezor_client::client::Signature,
 ) -> alloy::signers::Result<Signature> {
     let v = normalize_v(signature.v).ok_or_else(|| {
-        alloy::signers::Error::other(anyhow::anyhow!("invalid Trezor signature parity"))
+        alloy::signers::Error::other(eyre::eyre!("invalid Trezor signature parity"))
     })?;
     Ok(Signature::new(
         U256::from_be_bytes(signature.r),
@@ -356,15 +356,15 @@ mod tests {
     }
 
     impl AddressSource for FakeDevice {
-        fn address(&mut self, path: &DerivationPath) -> anyhow::Result<Address> {
+        fn address(&mut self, path: &DerivationPath) -> eyre::Result<Address> {
             self.address_requests.push(path.clone());
-            anyhow::ensure!(!self.cancel, "user cancelled");
+            eyre::ensure!(!self.cancel, "user cancelled");
             Ok(expected_address(path))
         }
 
-        fn public_key(&mut self) -> anyhow::Result<XPub> {
+        fn public_key(&mut self) -> eyre::Result<XPub> {
             self.public_key_requests += 1;
-            anyhow::ensure!(!self.cancel, "user cancelled");
+            eyre::ensure!(!self.cancel, "user cancelled");
             let seed = if self.wrong_xpub { [8; 32] } else { [7; 32] };
             Ok(XPrv::derive_from_path(&seed, &PARENT_PATH.parse()?)?.public_key())
         }

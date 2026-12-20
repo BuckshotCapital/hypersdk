@@ -15,8 +15,8 @@ use std::{
 };
 
 use alloy::primitives::{Address, U256};
-use anyhow::{Context, bail, ensure};
 use clap::{Args, Subcommand};
+use eyre::{ContextCompat as _, WrapErr as _, bail, ensure};
 use hypersdk::{
     Decimal,
     hypercore::{
@@ -73,7 +73,7 @@ pub enum ValidatorCmd {
 }
 
 impl ValidatorCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         match self {
             Self::List(cmd) => cmd.run().await,
             Self::Info(cmd) => cmd.run().await,
@@ -94,7 +94,7 @@ impl ValidatorCmd {
     }
 }
 
-async fn fetch_validator_summaries(client: &HttpClient) -> anyhow::Result<Vec<ValidatorSummary>> {
+async fn fetch_validator_summaries(client: &HttpClient) -> eyre::Result<Vec<ValidatorSummary>> {
     client
         .validator_summaries()
         .await
@@ -114,7 +114,7 @@ pub struct ValidatorListCmd {
 }
 
 impl ValidatorListCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = HttpClient::new(self.chain);
         let mut summaries = fetch_validator_summaries(&client).await?;
         if self.active_only {
@@ -162,7 +162,7 @@ pub struct ValidatorInfoCmd {
 }
 
 impl ValidatorInfoCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = HttpClient::new(self.chain);
         let summaries = fetch_validator_summaries(&client).await?;
         let target_addr = self.validator.parse::<Address>().ok();
@@ -173,7 +173,7 @@ impl ValidatorInfoCmd {
                     || v.name.eq_ignore_ascii_case(self.validator.trim())
             })
             .ok_or_else(|| {
-                anyhow::anyhow!(
+                eyre::eyre!(
                     "validator '{}' not found on {}. Use 'hypecli validator list' to see validators.",
                     self.validator,
                     self.chain
@@ -312,7 +312,7 @@ pub struct RotateSignerCmd {
 }
 
 impl RotateSignerCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         ensure!(
             self.new_signer != Address::ZERO,
             "consensus signer address cannot be the zero address"
@@ -386,7 +386,7 @@ pub struct ChangeProfileCmd {
 }
 
 impl ChangeProfileCmd {
-    fn validate(&self) -> anyhow::Result<Option<bool>> {
+    fn validate(&self) -> eyre::Result<Option<bool>> {
         if let Some(bps) = self.commission_bps {
             ensure!(
                 bps <= MAX_COMMISSION_BPS,
@@ -415,7 +415,7 @@ impl ChangeProfileCmd {
         Ok(disable_delegations)
     }
 
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let disable_delegations = self.validate()?;
         let client = HttpClient::new(self.signer.chain);
         let explicit = flag_pair(self.unjailed, self.jail);
@@ -489,7 +489,7 @@ pub struct RegisterValidatorCmd {
 }
 
 impl RegisterValidatorCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         ensure!(
             self.commission_bps <= MAX_COMMISSION_BPS,
             "--commission-bps must be at most {MAX_COMMISSION_BPS} (100%)"
@@ -537,7 +537,7 @@ pub struct UnregisterValidatorCmd {
 }
 
 impl UnregisterValidatorCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = HttpClient::new(self.signer.chain);
         self.signer
             .execute_default(client, |account, _| {
@@ -558,7 +558,7 @@ pub struct SignerJailCmd {
     pub signer: ActionArgs,
 }
 
-async fn execute_signer_jail(cmd: SignerJailCmd, jail: bool) -> anyhow::Result<()> {
+async fn execute_signer_jail(cmd: SignerJailCmd, jail: bool) -> eyre::Result<()> {
     let (verb, past, action) = if jail {
         ("Jailing", "Jailed", CSignerAction::JailSelf(()))
     } else {
@@ -592,7 +592,7 @@ pub struct StakeDepositCmd {
 }
 
 impl StakeDepositCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let wei = to_staking_wei(self.amount)?;
         let client = HttpClient::new(self.signer.chain);
 
@@ -632,7 +632,7 @@ pub struct StakeWithdrawCmd {
 }
 
 impl StakeWithdrawCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let wei = to_staking_wei(self.amount)?;
         let chain = self.signer.chain;
         let client = HttpClient::new(chain);
@@ -670,7 +670,7 @@ pub struct DelegateCmd {
     pub amount: Decimal,
 }
 
-async fn execute_delegate(cmd: DelegateCmd, is_undelegate: bool) -> anyhow::Result<()> {
+async fn execute_delegate(cmd: DelegateCmd, is_undelegate: bool) -> eyre::Result<()> {
     let wei = to_staking_wei(cmd.amount)?;
     let (verb, prep, past) = if is_undelegate {
         ("Undelegating", "from", "Undelegated")
@@ -716,7 +716,7 @@ pub struct ApproveAgentCmd {
 }
 
 impl ApproveAgentCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let chain = self.signer.chain;
         let client = HttpClient::new(chain);
         let agent_address = self.agent;
@@ -759,7 +759,7 @@ pub struct VoteRateCmd {
 }
 
 impl VoteRateCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         ensure!(
             !self.rate.is_sign_negative(),
             "--rate cannot be negative: {}",
@@ -811,7 +811,7 @@ fn resolve_unjailed(
     summaries: Option<&[ValidatorSummary]>,
     account: Address,
     chain: Chain,
-) -> anyhow::Result<bool> {
+) -> eyre::Result<bool> {
     if let Some(flag) = explicit {
         return Ok(flag);
     }
@@ -826,7 +826,7 @@ fn resolve_unjailed(
 }
 
 /// Convert a positive HYPE decimal amount to 8-decimal staking wei (`u64`) without truncation.
-fn to_staking_wei(amount: Decimal) -> anyhow::Result<u64> {
+fn to_staking_wei(amount: Decimal) -> eyre::Result<u64> {
     let normalized = amount.normalize();
     ensure!(
         normalized > Decimal::ZERO,
@@ -837,7 +837,7 @@ fn to_staking_wei(amount: Decimal) -> anyhow::Result<u64> {
         "staking amount {amount} exceeds {STAKING_WEI_DECIMALS} decimal places (1 HYPE = 10^8 wei)"
     );
     u64::try_from(to_wei(normalized, STAKING_WEI_DECIMALS))
-        .map_err(|_| anyhow::anyhow!("staking amount {amount} HYPE overflows u64 wei"))
+        .map_err(|_| eyre::eyre!("staking amount {amount} HYPE overflows u64 wei"))
 }
 
 fn format_staking_wei(wei: u64) -> Decimal {
@@ -1126,7 +1126,7 @@ pub struct DelistCmd {
 }
 
 impl DelistCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let client = HttpClient::new(self.signer.chain);
         let delist = self.coin.clone();
         self.signer

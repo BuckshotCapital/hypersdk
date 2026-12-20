@@ -42,7 +42,7 @@ pub enum MultiSigCmd {
 }
 
 impl MultiSigCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         match self {
             MultiSigCmd::Sign(cmd) => cmd.run().await,
             MultiSigCmd::SendAsset(cmd) => cmd.run().await,
@@ -86,7 +86,7 @@ pub struct MultiSigSendAsset {
 }
 
 impl MultiSigSendAsset {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         crate::send::SendCmd::from(self).run().await
     }
 }
@@ -110,7 +110,7 @@ pub struct MultiSigSign {
 }
 
 impl MultiSigSign {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         sign(self).await
     }
 }
@@ -133,7 +133,7 @@ pub struct ToNormalUserCmd {
 }
 
 impl ToNormalUserCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let announce = format!(
             "Converting multisig account {} to normal user",
             self.multi_sig_addr
@@ -179,7 +179,7 @@ pub struct UpdateMultiSigCmd {
 }
 
 impl UpdateMultiSigCmd {
-    pub async fn run(self) -> anyhow::Result<()> {
+    pub async fn run(self) -> eyre::Result<()> {
         let signers = SignersConfig {
             authorized_users: self.authorized_user,
             threshold: self.threshold,
@@ -213,12 +213,12 @@ async fn convert_multisig(
     local: bool,
     signers_config: SignersConfig,
     announce: Option<String>,
-) -> anyhow::Result<()> {
+) -> eyre::Result<()> {
     let hl = HttpClient::new(common.chain);
     let multisig_config = hl
         .multi_sig_config(multi_sig_addr)
         .await?
-        .ok_or_else(|| anyhow::anyhow!("{multi_sig_addr} is not a multisig account"))?;
+        .ok_or_else(|| eyre::eyre!("{multi_sig_addr} is not a multisig account"))?;
     let signers = find_signers(common, &multisig_config.authorized_users).await?;
 
     for s in &signers {
@@ -253,11 +253,11 @@ async fn convert_multisig(
     Ok(())
 }
 
-async fn sign(cmd: MultiSigSign) -> anyhow::Result<()> {
+async fn sign(cmd: MultiSigSign) -> eyre::Result<()> {
     let multisig_config = HttpClient::new(cmd.chain)
         .multi_sig_config(cmd.multi_sig_addr)
         .await?
-        .ok_or_else(|| anyhow::anyhow!("{} is not a multisig account", cmd.multi_sig_addr))?;
+        .ok_or_else(|| eyre::eyre!("{} is not a multisig account", cmd.multi_sig_addr))?;
     let signers = find_signers(&cmd.common, &multisig_config.authorized_users).await?;
     let key = SecretKey::generate();
 
@@ -332,7 +332,7 @@ async fn sign(cmd: MultiSigSign) -> anyhow::Result<()> {
             }
         }
         _ => {
-            anyhow::bail!("peer did not send a multisig proposal");
+            eyre::bail!("peer did not send a multisig proposal");
         }
     }
 
