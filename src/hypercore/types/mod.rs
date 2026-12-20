@@ -2792,10 +2792,12 @@ pub struct CancelByCloid {
 
 /// Schedule cancellation of all orders.
 ///
-/// The optional `time` field can be used to delay the cancellation.
+/// `time` sets the cancellation time. `None` clears a scheduled cancel.
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct ScheduleCancel {
+    /// Omitted when `None`. Sending `null` changes the action hash.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub time: Option<u64>,
 }
 

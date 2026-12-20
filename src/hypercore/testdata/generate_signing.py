@@ -45,6 +45,16 @@ for chain,chain_id in [('Mainnet',42161),('Testnet',421614)]:
     normal = ref.user_signed_payload('HyperliquidTransaction:Withdraw', ref.WITHDRAW_SIGN_TYPES, action)
     multi = ref.user_signed_payload('HyperliquidTransaction:Withdraw', ref.add_multi_sig_types(ref.WITHDRAW_SIGN_TYPES), ref.add_multi_sig_fields(action,user,lead))
     cases.append(dict(chain=chain,nonce=nonce,action=action,prehash=encoded(normal),multisigPrehash=encoded(multi)))
-fixture = dict(source='hyperliquid-python-sdk '+version('hyperliquid-python-sdk')+' hyperliquid/utils/signing.py',multisigUser=user,leader=lead,userSigned=cases,l1Contexts=contexts)
+l1 = []
+for chain in ['Mainnet','Testnet']:
+    for time in [nonce+60000, None]:
+        # Same shape as Exchange.schedule_cancel: time is omitted when clearing.
+        action = dict(type='scheduleCancel')
+        if time is not None:
+            action['time'] = time
+        data = ref.l1_payload(ref.construct_phantom_agent(ref.action_hash(action,None,nonce,None),chain=='Mainnet'))
+        signature = ref.sign_l1_action(key,action,None,nonce,None,chain=='Mainnet')
+        l1.append(dict(chain=chain,nonce=nonce,action=action,prehash=encoded(data),signature=signature))
+fixture = dict(source='hyperliquid-python-sdk '+version('hyperliquid-python-sdk')+' hyperliquid/utils/signing.py',multisigUser=user,leader=lead,userSigned=cases,l1Contexts=contexts,l1Actions=l1)
 Path('src/hypercore/testdata/signing.json').write_text(json.dumps(fixture,indent=2)+'\n')
-print(fixture['source'], ':', len(cases), 'user-signed and',len(contexts),'L1 fixtures')
+print(fixture['source'], ':', len(cases), 'user-signed,',len(contexts),'L1 context and',len(l1),'L1 action fixtures')

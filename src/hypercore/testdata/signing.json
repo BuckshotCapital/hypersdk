@@ -253,5 +253,61 @@
       "expiresAfter": 1700000010000,
       "prehash": "0xb2f34c6283c7a4ca5fb69d796a9345a9b5bf4437cf2c72ba939b23a8704faad0"
     }
+  ],
+  "l1Actions": [
+    {
+      "chain": "Mainnet",
+      "nonce": 1700000000000,
+      "action": {
+        "type": "scheduleCancel",
+        "time": 1700000060000
+      },
+      "prehash": "0x2328b8ab69b2ed78b109d7accb34b8784aa308f9331be1e26962bff7d031c264",
+      "signature": {
+        "r": "0xb0329d8376553f7372fdd0da96b7e854fc959dd1116b87b0ad3d6b4e58ae3149",
+        "s": "0x3079629b08fb38b66e548c84d3b26d0c1a4b18fc02692c0154a3fb44450540de",
+        "v": 28
+      }
+    },
+    {
+      "chain": "Mainnet",
+      "nonce": 1700000000000,
+      "action": {
+        "type": "scheduleCancel"
+      },
+      "prehash": "0x5e42eda016cade5efaa5e3adfac1b95025f761934e78f583054b3430d098d987",
+      "signature": {
+        "r": "0xbdcf880612cec3fbb6983b5f7bed26efc6ce3b1945ce89a2decd48176400d4a",
+        "s": "0x4167c2e08a2c38595225bb0952d0fc24be59b05723ecdbb7220e97af471a4235",
+        "v": 27
+      }
+    },
+    {
+      "chain": "Testnet",
+      "nonce": 1700000000000,
+      "action": {
+        "type": "scheduleCancel",
+        "time": 1700000060000
+      },
+      "prehash": "0x7984736cc03fcec3c6907ef5b1ea48755e8bcaf14752503c9a65530210d071d7",
+      "signature": {
+        "r": "0x6512420a93144deaaafc6b08324ea9094e7e0ea55a82031213d5d6c34a955d46",
+        "s": "0x6139e3ceff3f6a160c395a055e93a8206a4e5800952f7e06c4c3c689485575c3",
+        "v": 28
+      }
+    },
+    {
+      "chain": "Testnet",
+      "nonce": 1700000000000,
+      "action": {
+        "type": "scheduleCancel"
+      },
+      "prehash": "0x4cd0b6d952848dbdd0e2f04ed4634f12d2d1e92747afb1008a1f159ef61444ea",
+      "signature": {
+        "r": "0x539741221303dc41426f094d6469b90d1fb9c931f70d237fa0ead758ac68a5cd",
+        "s": "0x1046e4e6bd277ad99e001435f6928701853ddc43cae633b55bcaa201ca2d0112",
+        "v": 28
+      }
+    }
   ]
 }

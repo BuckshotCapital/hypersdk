@@ -4,7 +4,7 @@ use chrono::{DateTime, Utc};
 use serde_json::{Value, json};
 
 use super::{
-    Address, Chain,
+    Address, Chain, Signature,
     api::{Action, MultiSigPayload},
     signing::multisig_collect_signatures_with_context,
 };
@@ -120,6 +120,33 @@ async fn multisig_l1_context_hashes_match_python_sdk() {
         assert_eq!(
             request.expires_after,
             expiry.map(|t| t.timestamp_millis() as u64)
+        );
+        assert_eq!(request.recover(chain).unwrap(), signer.address());
+    }
+}
+
+#[tokio::test]
+async fn l1_action_hashes_match_python_sdk() {
+    let signer = signer();
+    for case in fixtures()["l1Actions"].as_array().unwrap() {
+        let chain: Chain = case["chain"].as_str().unwrap().parse().unwrap();
+        let nonce = case["nonce"].as_u64().unwrap();
+        let action: Action = serde_json::from_value(case["action"].clone()).unwrap();
+        assert_eq!(serde_json::to_value(&action).unwrap(), case["action"]);
+        let expected: B256 = case["prehash"].as_str().unwrap().parse().unwrap();
+        assert_eq!(action.prehash(nonce, None, None, chain).unwrap(), expected);
+        let request = action
+            .sign(&signer, nonce, None, None, chain)
+            .await
+            .unwrap();
+        let expected: Signature = serde_json::from_value(case["signature"].clone()).unwrap();
+        assert_eq!(
+            (
+                request.signature.r,
+                request.signature.s,
+                request.signature.v
+            ),
+            (expected.r, expected.s, expected.v)
         );
         assert_eq!(request.recover(chain).unwrap(), signer.address());
     }
